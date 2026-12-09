@@ -10,8 +10,12 @@ class MdComputersScraper extends SiteScraper {
 
   parse(html) {
     const $ = cheerio.load(html);
+    // No discount -> the page shows only one plain ".price" instead of special-price
+    const saleText =
+      $(".price-box .special-price").first().text() ||
+      $(".price-box .price").first().text();
     return {
-      sale_price: toPrice($(".price-box .special-price").first().text()),
+      sale_price: toPrice(saleText),
       mrp_price: toPrice($(".price-box .price-old").first().text()),
       inStock: MdComputersScraper.#readStock($),
     };
