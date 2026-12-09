@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { getUserFriendlyError } from "../../lib/user-friendly-errors";
 import { GpuCompetitorPrices } from "./GpuCompetitorPrices";
 import { GpuSourceSelect } from "./GpuSourceSelect";
+import { hidesCostPrice } from "@/lib/cost-price";
 
 const PRICE_FIELDS = ["mrp_price", "sale_price", "cost_price"];
 function priceValues(product) {
@@ -180,7 +181,7 @@ function GpuReviewCard({
             <GpuSourceSelect gpu={product} onUpdateSource={onUpdateSource} />
           </div>
           <form onSubmit={savePrices}>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className={`grid grid-cols-1 gap-3 ${hidesCostPrice(product) ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}>
               <ReviewPriceField
                 id={`review-${product._id}-mrp`}
                 label="MRP"
@@ -197,14 +198,16 @@ function GpuReviewCard({
                 onChange={(value) => updateValue("sale_price", value)}
                 disabled={isSaving || isReviewing}
               />
-              <ReviewPriceField
-                id={`review-${product._id}-cost`}
-                label="Cost price"
-                value={values.cost_price}
-                min="1"
-                onChange={(value) => updateValue("cost_price", value)}
-                disabled={isSaving || isReviewing}
-              />
+              {!hidesCostPrice(product) && (
+                <ReviewPriceField
+                  id={`review-${product._id}-cost`}
+                  label="Cost price"
+                  value={values.cost_price}
+                  min="1"
+                  onChange={(value) => updateValue("cost_price", value)}
+                  disabled={isSaving || isReviewing}
+                />
+              )}
             </div>
             {error && (
               <p role="alert" className="mt-3 flex items-start gap-2 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">

@@ -16,6 +16,7 @@ import {
   getInitialPsuValues,
 } from "./psuFormConfig";
 import { firstPsuFormError, validatePsuForm } from "./psuFormValidation";
+import { hidesCostPrice } from "@/lib/cost-price";
 
 function brandListFrom(response) {
   const body = response?.data ?? {};
@@ -250,7 +251,7 @@ export function PsuFormSheet({ mode = "create", psu, onSubmit }) {
                 <div className={`grid grid-cols-1 gap-4 ${isEditing ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
                   <PsuInputField id={`${idPrefix}-mrp_price`} label="MRP" value={values.mrp_price} type="number" min="1" step="1" prefix="₹" placeholder="5999" error={fieldErrors.mrp_price} disabled={isSubmitting} onChange={(value) => updateValue("mrp_price", value)} />
                   <PsuInputField id={`${idPrefix}-sale_price`} label="Sale price" value={values.sale_price} type="number" min="1" step="1" prefix="₹" placeholder="4999" error={fieldErrors.sale_price} disabled={isSubmitting} onChange={(value) => updateValue("sale_price", value)} />
-                  {isEditing && <PsuInputField id={`${idPrefix}-cost_price`} label="Cost price" required={false} value={values.cost_price} type="number" min="1" step="1" prefix="₹" placeholder="Optional" error={fieldErrors.cost_price} disabled={isSubmitting} onChange={(value) => updateValue("cost_price", value)} />}
+                  {isEditing && !hidesCostPrice(psu) && <PsuInputField id={`${idPrefix}-cost_price`} label="Cost price" required={false} value={values.cost_price} type="number" min="1" step="1" prefix="₹" placeholder="Optional" error={fieldErrors.cost_price} disabled={isSubmitting} onChange={(value) => updateValue("cost_price", value)} />}
                 </div>
                 <p className="mt-2 text-xs text-muted-foreground">Sale price must be no higher than MRP.</p>
               </section>

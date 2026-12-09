@@ -33,6 +33,7 @@ import {
 } from "./gpuFormValidation";
 import { emptyLinks, getSavedLinks } from "./priceSources";
 import { UrlReferenceFields } from "./UrlReferenceFields";
+import { hidesCostPrice } from "@/lib/cost-price";
 
 // Fields the product name can fill in, in display order.
 const NAME_PARSED_FIELDS = [
@@ -331,8 +332,8 @@ export function GpuFormSheet({ mode = "create", gpu, onSubmit }) {
               </FormSection>
 
               <FormSection title="Pricing">
-                <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${isEditing ? "lg:grid-cols-3" : ""}`}>
-                  {priceFields.filter((field) => isEditing || field.name !== "cost_price").map((field) => (
+                <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${isEditing && !hidesCostPrice(gpu) ? "lg:grid-cols-3" : ""}`}>
+                  {priceFields.filter((field) => field.name !== "cost_price" || (isEditing && !hidesCostPrice(gpu))).map((field) => (
                     <GpuFormField
                       key={field.name}
                       field={field}

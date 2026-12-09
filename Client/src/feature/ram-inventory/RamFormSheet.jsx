@@ -22,6 +22,7 @@ import {
   RAM_TYPES,
 } from "./ramFormConfig";
 import { firstRamFormError, validateRamForm } from "./ramFormValidation";
+import { hidesCostPrice } from "@/lib/cost-price";
 
 function brandListFrom(response) {
   const body = response?.data ?? {};
@@ -369,7 +370,7 @@ export function RamFormSheet({ mode = "create", ram, onSubmit }) {
                     disabled={isSubmitting}
                     onChange={(value) => updateValue("sale_price", value)}
                   />
-                  {isEditing && (
+                  {isEditing && !hidesCostPrice(ram) && (
                     <RamInputField
                       id={`${idPrefix}-cost_price`}
                       label="Cost price"

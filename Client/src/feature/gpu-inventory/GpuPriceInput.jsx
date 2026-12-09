@@ -5,6 +5,7 @@ import {
   getUserFriendlyError,
   USER_ERROR_CODES,
 } from "../../lib/user-friendly-errors";
+import { hidesCostPrice } from "@/lib/cost-price";
 
 function getGpuPrice(gpu, field) {
   if (field === "mrp_price") return gpu.mrp_price ?? gpu.mrp;
@@ -71,6 +72,14 @@ export function GpuPriceInput({ gpu, field, label, onUpdate, readOnly = false })
     } finally {
       setIsSaving(false);
     }
+  }
+
+  if (field === "cost_price" && hidesCostPrice(gpu)) {
+    return (
+      <span className="block whitespace-nowrap text-right text-muted-foreground">
+        —
+      </span>
+    );
   }
 
   if (readOnly) {
