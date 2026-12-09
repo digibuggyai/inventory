@@ -7,7 +7,8 @@ export function cleanInventoryFilters(filters = {}) {
 }
 
 export function inventoryListUrl(endpoint, filters = {}) {
-  const params = new URLSearchParams({ isactive: "true", limit: "100" });
+  // High limit so filters and their dropdown options see every product, not just the newest 100
+  const params = new URLSearchParams({ isactive: "true", limit: "1000" });
   for (const [field, value] of Object.entries(cleanInventoryFilters(filters))) {
     params.set(field, String(value));
   }

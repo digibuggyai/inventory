@@ -68,7 +68,8 @@ app.use((req, res, next) => {
   next();
 });
 //Data Sanitization against NoSQL query injection
-app.use(mongoSanitize());
+//allowDots keeps filters like brand.name and urls.siteName ($ operators are still removed)
+app.use(mongoSanitize({ allowDots: true }));
 //Prevent Parameter pollution
 app.use(
   hpp({
