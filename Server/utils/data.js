@@ -15,54 +15,16 @@ async function update() {
 
     const result = await collection.updateMany(
       {
-        category: "motherboards",
-        "urls.siteName": "vishalperipherals",
+        category: "cooling_systems",
+        coolerType: { $exists: true },
+        variant: { $exists: true },
+        name: { $exists: true },
       },
       [
         {
           $set: {
-            urls: {
-              $map: {
-                input: "$urls",
-                as: "url",
-                in: {
-                  $cond: [
-                    { $eq: ["$$url.siteName", "vishalperipherals"] },
-                    {
-                      $mergeObjects: [
-                        "$$url",
-                        {
-                          link: {
-                            $let: {
-                              vars: {
-                                cleanUrl: {
-                                  $arrayElemAt: [
-                                    { $split: ["$$url.link", "?"] },
-                                    0,
-                                  ],
-                                },
-                              },
-                              in: {
-                                $cond: [
-                                  {
-                                    $regexMatch: {
-                                      input: "$$cleanUrl",
-                                      regex: "\\.js$",
-                                    },
-                                  },
-                                  "$$cleanUrl",
-                                  { $concat: ["$$cleanUrl", ".js"] },
-                                ],
-                              },
-                            },
-                          },
-                        },
-                      ],
-                    },
-                    "$$url",
-                  ],
-                },
-              },
+            unique_id: {
+              $concat: ["$coolerType", "-", "$variant", "-", "$name"],
             },
           },
         },
