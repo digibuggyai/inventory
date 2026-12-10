@@ -37,13 +37,30 @@ export function inventoryListUrls(endpoint, filters = {}) {
   );
 }
 
+const SOURCE_ORDER = new Map([
+  ["digibuggy", 0],
+  ["avs", 1],
+  ["back2back", 2],
+  ["ondemand", 3],
+]);
+
+function sortInventoryProducts(products) {
+  return [...products].sort((a, b) => {
+    const aSource = String(a.source ?? "").trim().toLowerCase();
+    const bSource = String(b.source ?? "").trim().toLowerCase();
+    const sourceDifference = (SOURCE_ORDER.get(aSource) ?? SOURCE_ORDER.size)
+      - (SOURCE_ORDER.get(bSource) ?? SOURCE_ORDER.size);
+    if (sourceDifference) return sourceDifference;
+
+    return (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0);
+  });
+}
+
 export function mergeInventoryResults(productLists) {
   const productsById = new Map();
   for (const product of productLists.flat()) productsById.set(product._id, product);
 
-  return [...productsById.values()].sort(
-    (a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0),
-  );
+  return sortInventoryProducts([...productsById.values()]);
 }
 
 function valuesAtPath(record, path) {
@@ -73,7 +90,7 @@ export function matchesInventoryFilters(product, filters = {}) {
 export function upsertInventoryProduct(products, product, filters = {}) {
   const withoutProduct = products.filter((item) => item._id !== product._id);
   if (!matchesInventoryFilters(product, filters)) return withoutProduct;
-  return [product, ...withoutProduct];
+  return sortInventoryProducts([...withoutProduct, product]);
 }
 
 export function replaceInventoryProduct(products, product, filters = {}) {
@@ -81,7 +98,9 @@ export function replaceInventoryProduct(products, product, filters = {}) {
   if (!matchesInventoryFilters(product, filters)) {
     return products.filter((item) => item._id !== product._id);
   }
-  if (index < 0) return [product, ...products];
+  if (index < 0) return sortInventoryProducts([...products, product]);
 
-  return products.map((item, itemIndex) => itemIndex === index ? product : item);
+  return sortInventoryProducts(
+    products.map((item, itemIndex) => itemIndex === index ? product : item),
+  );
 }

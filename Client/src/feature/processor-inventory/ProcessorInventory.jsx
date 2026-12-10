@@ -15,11 +15,9 @@ import { LoaderCircle, Search } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { InventoryFilterPanel } from "@/components/inventory/InventoryFilterPanel";
-import { useBrandFilterOptions } from "@/hooks/use-brand-filter-options";
 import { GpuTable } from "../gpu-inventory/GpuTable";
 import {
   REVIEW_FILTER_OPTIONS,
-  SOURCE_FILTER_OPTIONS,
   STORE_FILTER_OPTIONS,
   WEBSITE_PAGE_FILTER_OPTIONS,
 } from "../../lib/inventory-filter-options";
@@ -92,7 +90,7 @@ export function ProcessorInventory({
     () => getProcessorFilterOptions(filterOptionProducts.length ? filterOptionProducts : activeProducts),
     [filterOptionProducts, activeProducts],
   );
-  const brandFilterOptions = useBrandFilterOptions(filterOptions.brand);
+  const brandFilterOptions = filterOptions.brand;
   const filterGroups = useMemo(() => [
     {
       title: "Processor details",
@@ -105,7 +103,6 @@ export function ProcessorInventory({
     {
       title: "Inventory status",
       fields: [
-        { key: "source", label: "Source", options: SOURCE_FILTER_OPTIONS, multiple: true, fullWidth: true },
         { key: "isWebsitePage", label: "Website page", emptyLabel: "Select page", options: WEBSITE_PAGE_FILTER_OPTIONS },
         { key: "needReview", label: "Review status", options: REVIEW_FILTER_OPTIONS },
         { key: "urls.siteName", label: "Store link", options: STORE_FILTER_OPTIONS },

@@ -1,6 +1,6 @@
 export const SOURCE_FILTER_OPTIONS = [
-  { value: "avs", label: "AVS" },
   { value: "digibuggy", label: "DigiBuggy" },
+  { value: "avs", label: "AVS" },
   { value: "back2back", label: "Back-to-back" },
   { value: "ondemand", label: "On demand" },
 ];

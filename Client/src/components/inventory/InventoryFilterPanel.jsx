@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { BadgeCheck, ChevronDown, SlidersHorizontal, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { SOURCE_FILTER_OPTIONS } from "@/lib/inventory-filter-options";
 
 const ADMIN_ONLY_FILTER_KEYS = new Set(["isWebsitePage", "needReview"]);
 
@@ -28,6 +29,10 @@ export function InventoryFilterPanel({
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [draft, setDraft] = useState(filters);
+  const selectedSources = useMemo(() => {
+    const source = filters.source;
+    return Array.isArray(source) ? source : source ? [source] : [];
+  }, [filters.source]);
   const rootRef = useRef(null);
   const visibleGroups = useMemo(
     () => canManage
@@ -123,11 +128,22 @@ export function InventoryFilterPanel({
   }
 
   function applyFilters() {
-    onApply(
-      Object.fromEntries(
-        Object.entries(visibleDraft).filter(([, value]) => value !== "" && value != null),
-      ),
+    const nextFilters = Object.fromEntries(
+      Object.entries(visibleDraft).filter(([, value]) => value !== "" && value != null),
     );
+    if (selectedSources.length > 0) nextFilters.source = selectedSources;
+    onApply(nextFilters);
+    setIsOpen(false);
+  }
+
+  function toggleSource(optionValue) {
+    const nextSources = selectedSources.includes(optionValue)
+      ? selectedSources.filter((value) => value !== optionValue)
+      : [...selectedSources, optionValue];
+    const nextFilters = { ...filters };
+    if (nextSources.length > 0) nextFilters.source = nextSources;
+    else delete nextFilters.source;
+    onApply(nextFilters);
     setIsOpen(false);
   }
 
@@ -143,7 +159,9 @@ export function InventoryFilterPanel({
           aria-expanded={isOpen}
           aria-controls="inventory-filter-panel"
           onClick={() => {
-            if (!isOpen) setDraft(visibleFilters);
+            if (!isOpen) {
+              setDraft(visibleFilters);
+            }
             setIsOpen((open) => !open);
           }}
           className="rounded-full"
@@ -191,6 +209,27 @@ export function InventoryFilterPanel({
             </span>
           </Button>
         )}
+
+        <div role="group" aria-label="Filter by source" className="flex flex-wrap items-center gap-1.5">
+          {SOURCE_FILTER_OPTIONS.map((option) => {
+            const isSelected = selectedSources.includes(option.value);
+            return (
+              <button
+                type="button"
+                key={option.value}
+                aria-pressed={isSelected}
+                onClick={() => toggleSource(option.value)}
+                className={`inline-flex h-8 items-center rounded-full border px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 ${
+                  isSelected
+                    ? "border-primary/30 bg-primary/10 text-primary"
+                    : "border-input bg-background text-foreground hover:bg-muted/60"
+                }`}
+              >
+                {option.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {activeCount > 0 && !isOpen && (

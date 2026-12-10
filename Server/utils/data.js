@@ -15,22 +15,54 @@ async function update() {
 
     const result = await collection.updateMany(
       {
-        category: "processors",
-        "brand.name": { $exists: true },
-        modelId: { $exists: true },
-        "socket.socketName": { $exists: true },
+        category: "cabinates",
+        "urls.siteName": "vishalperipherals",
       },
       [
         {
           $set: {
-            unique_id: {
-              $concat: [
-                "$brand.name",
-                "-",
-                "$modelId",
-                "-",
-                "$socket.socketName",
-              ],
+            urls: {
+              $map: {
+                input: "$urls",
+                as: "url",
+                in: {
+                  $cond: [
+                    { $eq: ["$$url.siteName", "vishalperipherals"] },
+                    {
+                      $mergeObjects: [
+                        "$$url",
+                        {
+                          link: {
+                            $let: {
+                              vars: {
+                                cleanUrl: {
+                                  $arrayElemAt: [
+                                    { $split: ["$$url.link", "?"] },
+                                    0,
+                                  ],
+                                },
+                              },
+                              in: {
+                                $cond: [
+                                  {
+                                    $regexMatch: {
+                                      input: "$$cleanUrl",
+                                      regex: "\\.js$",
+                                    },
+                                  },
+                                  "$$cleanUrl",
+                                  { $concat: ["$$cleanUrl", ".js"] },
+                                ],
+                              },
+                            },
+                          },
+                        },
+                      ],
+                    },
+                    "$$url",
+                  ],
+                },
+              },
             },
           },
         },
