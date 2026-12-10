@@ -25,8 +25,8 @@ export const FIELD_LABELS = {
   memory_size: "Memory size",
   memory_type: "Memory type",
   mrp_price: "MRP",
-  sale_price: "Sale price",
-  cost_price: "Cost price",
+  sale_price: "Quote price",
+  cost_price: "Minimum price",
   links: "Price links",
 };
 
@@ -90,7 +90,7 @@ const errorRules = [
   {
     matches: ({ code }) => code === USER_ERROR_CODES.salePriceExceedsMrp,
     message:
-      "Sale price can't be higher than the MRP. Lower the sale price or raise the MRP.",
+      "Quote price can't be higher than the MRP. Lower the quote price or raise the MRP.",
   },
   {
     matches: ({ code }) => code === USER_ERROR_CODES.formOptionsUnavailable,
@@ -270,7 +270,7 @@ function messageForValidationError(field, err) {
   const minimum = err?.properties?.min ?? err?.min;
 
   if (/sale price/i.test(message)) {
-    return "Sale price can't be higher than the MRP.";
+    return "Quote price can't be higher than the MRP.";
   }
 
   switch (err?.kind) {
@@ -293,7 +293,7 @@ function messageForValidationError(field, err) {
 function messageForProductionValidation(field, detail) {
   const label = getFieldLabel(field);
   if (/required/i.test(detail)) return `${label} is required.`;
-  if (/sale price/i.test(detail)) return "Sale price can't be higher than the MRP.";
+  if (/sale price/i.test(detail)) return "Quote price can't be higher than the MRP.";
 
   const minimum = /minimum(?: allowed)? value\s*\(([^)]+)\)/i.exec(detail)?.[1];
   if (minimum && field.endsWith("price")) {
@@ -371,7 +371,7 @@ function mapServerFieldErrors(details) {
       }
     }
     if (/sale price/i.test(message)) {
-      fieldErrors.sale_price = "Sale price can't be higher than the MRP.";
+      fieldErrors.sale_price = "Quote price can't be higher than the MRP.";
     }
     const requiredMessages = [
       ["type", /device type can't be empty/i],

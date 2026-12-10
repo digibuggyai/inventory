@@ -14,7 +14,7 @@ export function validateMotherboardForm(values, links, brands, sockets, ramTypes
     ["chipset", "Enter the chipset."],
     ["ramType", "Choose a RAM type."],
     ["mrp_price", "Enter the MRP."],
-    ["sale_price", "Enter the sale price."],
+    ["sale_price", "Enter the quote price."],
   ];
 
   for (const [field, message] of required) {
@@ -35,13 +35,13 @@ export function validateMotherboardForm(values, links, brands, sockets, ramTypes
     const raw = String(values[field] ?? "").trim();
     if (!raw) continue;
     const amount = Number(raw);
-    const label = field === "mrp_price" ? "MRP" : field === "sale_price" ? "Sale price" : "Cost price";
+    const label = field === "mrp_price" ? "MRP" : field === "sale_price" ? "Quote price" : "Minimum price";
     if (!Number.isFinite(amount)) errors[field] = `${label} must be a number.`;
     else if (amount <= 0) errors[field] = `${label} must be greater than ₹0.`;
   }
 
   if (!errors.mrp_price && !errors.sale_price && Number(values.sale_price) > Number(values.mrp_price)) {
-    errors.sale_price = "Sale price can't be higher than the MRP.";
+    errors.sale_price = "Quote price can't be higher than the MRP.";
   }
 
   const seenSources = new Set();

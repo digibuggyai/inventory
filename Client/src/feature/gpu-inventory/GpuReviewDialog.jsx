@@ -112,7 +112,7 @@ function GpuReviewCard({
     for (const field of ["mrp_price", "sale_price"]) {
       const raw = values[field].trim();
       const amount = Number(raw);
-      const label = field === "mrp_price" ? "MRP" : "Sale price";
+      const label = field === "mrp_price" ? "MRP" : "Quote price";
       if (!raw || !Number.isFinite(amount) || amount <= 0) {
         setError(`${label} must be greater than ₹0.`);
         return;
@@ -124,7 +124,7 @@ function GpuReviewCard({
     if (costRaw) {
       const costPrice = Number(costRaw);
       if (!Number.isFinite(costPrice) || costPrice <= 0) {
-        setError("Cost price must be greater than ₹0.");
+        setError("Minimum price must be greater than ₹0.");
         return;
       }
       nextPrices.cost_price = costPrice;
@@ -133,7 +133,7 @@ function GpuReviewCard({
     }
 
     if (nextPrices.sale_price > nextPrices.mrp_price) {
-      setError("Sale price can't be higher than the MRP.");
+      setError("Quote price can't be higher than the MRP.");
       return;
     }
 
@@ -192,7 +192,7 @@ function GpuReviewCard({
               />
               <ReviewPriceField
                 id={`review-${product._id}-sale`}
-                label="Sale price"
+                label="Quote price"
                 value={values.sale_price}
                 min="1"
                 onChange={(value) => updateValue("sale_price", value)}
@@ -201,7 +201,7 @@ function GpuReviewCard({
               {!hidesCostPrice(product) && (
                 <ReviewPriceField
                   id={`review-${product._id}-cost`}
-                  label="Cost price"
+                  label="Minimum price"
                   value={values.cost_price}
                   min="1"
                   onChange={(value) => updateValue("cost_price", value)}

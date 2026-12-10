@@ -78,7 +78,7 @@ function validatePriceFields(values, errors) {
     const label = FIELD_LABELS[field];
     if (!raw) {
       if (field !== "cost_price") {
-        errors[field] = `Enter the ${field === "mrp_price" ? "MRP" : "sale price"}.`;
+        errors[field] = `Enter the ${field === "mrp_price" ? "MRP" : "quote price"}.`;
       }
     } else if (!Number.isFinite(Number(raw))) {
       errors[field] = `${label} must be a number.`;
@@ -92,7 +92,7 @@ function validatePriceFields(values, errors) {
     !errors.sale_price &&
     Number(values.sale_price) > Number(values.mrp_price)
   ) {
-    errors.sale_price = `Sale price (${rupees(values.sale_price)}) is higher than the MRP (${rupees(values.mrp_price)}).`;
+    errors.sale_price = `Quote price (${rupees(values.sale_price)}) is higher than the MRP (${rupees(values.mrp_price)}).`;
   }
 }
 

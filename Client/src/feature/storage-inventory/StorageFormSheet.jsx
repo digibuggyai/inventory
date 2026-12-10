@@ -256,10 +256,10 @@ export function StorageFormSheet({ mode = "create", storage, onSubmit }) {
                 <h3 className="mb-3 text-sm font-semibold">Pricing</h3>
                 <div className={`grid grid-cols-1 gap-4 ${isEditing ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
                   <StorageInputField id={`${idPrefix}-mrp_price`} label="MRP" value={values.mrp_price} type="number" min="1" step="1" prefix="₹" placeholder="5999" error={fieldErrors.mrp_price} disabled={isSubmitting} onChange={(value) => updateValue("mrp_price", value)} />
-                  <StorageInputField id={`${idPrefix}-sale_price`} label="Sale price" value={values.sale_price} type="number" min="1" step="1" prefix="₹" placeholder="4999" error={fieldErrors.sale_price} disabled={isSubmitting} onChange={(value) => updateValue("sale_price", value)} />
-                  {isEditing && !hidesCostPrice(storage) && <StorageInputField id={`${idPrefix}-cost_price`} label="Cost price" required={false} value={values.cost_price} type="number" min="1" step="1" prefix="₹" placeholder="Optional" error={fieldErrors.cost_price} disabled={isSubmitting} onChange={(value) => updateValue("cost_price", value)} />}
+                  <StorageInputField id={`${idPrefix}-sale_price`} label="Quote price" value={values.sale_price} type="number" min="1" step="1" prefix="₹" placeholder="4999" error={fieldErrors.sale_price} disabled={isSubmitting} onChange={(value) => updateValue("sale_price", value)} />
+                  {isEditing && !hidesCostPrice(storage) && <StorageInputField id={`${idPrefix}-cost_price`} label="Minimum price" required={false} value={values.cost_price} type="number" min="1" step="1" prefix="₹" placeholder="Optional" error={fieldErrors.cost_price} disabled={isSubmitting} onChange={(value) => updateValue("cost_price", value)} />}
                 </div>
-                <p className="mt-2 text-xs text-muted-foreground">Sale price must be no higher than MRP.</p>
+                <p className="mt-2 text-xs text-muted-foreground">Quote price must be no higher than MRP.</p>
               </section>
 
               <section>

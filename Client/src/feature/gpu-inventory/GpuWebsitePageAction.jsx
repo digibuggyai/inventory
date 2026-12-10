@@ -80,7 +80,7 @@ export function GpuWebsitePageAction({ gpu, onOpenOrCreate, readOnly = false }) 
       !Number.isFinite(parsedCostPrice) ||
       parsedCostPrice <= 0
     ) {
-      setError("Enter a cost price greater than ₹0.");
+      setError("Enter a minimum price greater than ₹0.");
       return;
     }
 
@@ -138,7 +138,7 @@ export function GpuWebsitePageAction({ gpu, onOpenOrCreate, readOnly = false }) 
             <div>
               <Dialog.Title className="text-lg font-semibold">Create website page</Dialog.Title>
               <Dialog.Description className="mt-1 text-sm text-muted-foreground">
-                Choose where this product is sourced and enter its cost price.
+                Choose where this product is sourced and enter its minimum price.
               </Dialog.Description>
             </div>
             <Dialog.Close render={<Button type="button" variant="ghost" size="icon-sm" aria-label="Close" />} disabled={isCreating}>
@@ -171,7 +171,7 @@ export function GpuWebsitePageAction({ gpu, onOpenOrCreate, readOnly = false }) 
 
             <Field>
               <FieldLabel htmlFor={`create-page-cost-${gpu._id}`}>
-                Cost price<span className="text-destructive" aria-hidden="true"> *</span>
+                Minimum price<span className="text-destructive" aria-hidden="true"> *</span>
               </FieldLabel>
               <div className="relative">
                 <span aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">₹</span>
@@ -185,7 +185,7 @@ export function GpuWebsitePageAction({ gpu, onOpenOrCreate, readOnly = false }) 
                     setCostPrice(event.target.value);
                     setError("");
                   }}
-                  placeholder="Enter cost price"
+                  placeholder="Enter minimum price"
                   required
                   disabled={isCreating}
                   className="h-10 pl-8"

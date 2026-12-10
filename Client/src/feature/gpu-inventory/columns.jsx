@@ -49,11 +49,11 @@ export function createGpuColumns({
   return columnHelper.columns([
     columnHelper.accessor("name", {
       header: sortable("Product"),
-      meta: { align: "left" },
+      meta: { align: "left", grow: true },
       cell: ({ row, getValue }) => {
         const name = formatProductName(getValue());
         return (
-          <div className="w-60 min-w-0 whitespace-normal">
+          <div className="w-full min-w-60 whitespace-normal">
             <p className="line-clamp-2 font-medium leading-snug text-foreground" title={name}>
               {name}
             </p>
@@ -64,36 +64,36 @@ export function createGpuColumns({
         );
       },
     }),
-    columnHelper.accessor((gpu) => gpu.mrp_price ?? gpu.mrp, {
+    canManage ? columnHelper.accessor((gpu) => gpu.mrp_price ?? gpu.mrp, {
       id: "mrp",
       header: sortable("MRP"),
       meta: { align: "right" },
       cell: ({ row }) => (
         <GpuPriceInput gpu={row.original} field="mrp_price" label="MRP" onUpdate={onUpdate} readOnly={!canManage} />
       ),
-    }),
+    }) : null,
     columnHelper.accessor((gpu) => gpu.sale_price ?? gpu.salePrice, {
       id: "salePrice",
-      header: sortable("Sale price"),
+      header: sortable("Quote price"),
       meta: { align: "right" },
       cell: ({ row }) => (
         <GpuPriceInput
           gpu={row.original}
           field="sale_price"
-          label="Sale price"
+          label="Quote price"
           onUpdate={onUpdate}
           readOnly={!canManage}
         />
       ),
     }),
     columnHelper.accessor("cost_price", {
-      header: sortable("Cost price"),
+      header: sortable("Minimum price"),
       meta: { align: "right" },
       cell: ({ row }) => (
         <GpuPriceInput
           gpu={row.original}
           field="cost_price"
-          label="Cost price"
+          label="Minimum price"
           onUpdate={onUpdate}
           readOnly={!canManage}
         />

@@ -362,7 +362,7 @@ export function InventoryFilterPanel({
                   onChange={(event) => onCostPriceVisibilityChange(event.target.checked)}
                   className="size-4 rounded border-input accent-primary"
                 />
-                Show cost price
+                Show minimum price
               </label>
             </fieldset>
           )}

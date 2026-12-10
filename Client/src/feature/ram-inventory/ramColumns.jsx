@@ -45,11 +45,11 @@ export function createRamColumns({
   return columnHelper.columns([
     columnHelper.accessor("name", {
       header: sortable("Product"),
-      meta: { align: "left" },
+      meta: { align: "left", grow: true },
       cell: ({ row, getValue }) => {
         const name = titleCase(getValue());
         return (
-          <div className="w-60 min-w-0 whitespace-normal">
+          <div className="w-full min-w-60 whitespace-normal">
             <p
               className="line-clamp-2 font-medium leading-snug text-foreground"
               title={name}
@@ -63,7 +63,7 @@ export function createRamColumns({
         );
       },
     }),
-    columnHelper.accessor("mrp_price", {
+    canManage ? columnHelper.accessor("mrp_price", {
       header: sortable("MRP"),
       meta: { align: "right" },
       cell: ({ row }) => (
@@ -75,28 +75,28 @@ export function createRamColumns({
           readOnly={!canManage}
         />
       ),
-    }),
+    }) : null,
     columnHelper.accessor("sale_price", {
-      header: sortable("Sale price"),
+      header: sortable("Quote price"),
       meta: { align: "right" },
       cell: ({ row }) => (
         <GpuPriceInput
           gpu={row.original}
           field="sale_price"
-          label="Sale price"
+          label="Quote price"
           onUpdate={onUpdate}
           readOnly={!canManage}
         />
       ),
     }),
     columnHelper.accessor("cost_price", {
-      header: sortable("Cost price"),
+      header: sortable("Minimum price"),
       meta: { align: "right" },
       cell: ({ row }) => (
         <GpuPriceInput
           gpu={row.original}
           field="cost_price"
-          label="Cost price"
+          label="Minimum price"
           onUpdate={onUpdate}
           readOnly={!canManage}
         />

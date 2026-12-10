@@ -22,25 +22,25 @@ export function createProcessorColumns({ onUpdate, onUpdateSource, onDelete, onC
   return columnHelper.columns([
     columnHelper.accessor("name", {
       header: sortable("Product"),
-      meta: { align: "left" },
+      meta: { align: "left", grow: true },
       cell: ({ row, getValue }) => (
-        <div className="w-60 min-w-0 whitespace-normal">
+        <div className="w-full min-w-60 whitespace-normal">
           <p className="line-clamp-2 font-medium leading-snug text-foreground" title={getValue()}>{getValue()}</p>
           <p className="mt-0.5 truncate text-xs text-muted-foreground">{processorDetails(row.original)}</p>
         </div>
       ),
     }),
-    columnHelper.accessor("mrp_price", {
+    canManage ? columnHelper.accessor("mrp_price", {
       header: sortable("MRP"), meta: { align: "right" },
       cell: ({ row }) => <GpuPriceInput gpu={row.original} field="mrp_price" label="MRP" onUpdate={onUpdate} readOnly={!canManage} />,
-    }),
+    }) : null,
     columnHelper.accessor("sale_price", {
-      header: sortable("Sale price"), meta: { align: "right" },
-      cell: ({ row }) => <GpuPriceInput gpu={row.original} field="sale_price" label="Sale price" onUpdate={onUpdate} readOnly={!canManage} />,
+      header: sortable("Quote price"), meta: { align: "right" },
+      cell: ({ row }) => <GpuPriceInput gpu={row.original} field="sale_price" label="Quote price" onUpdate={onUpdate} readOnly={!canManage} />,
     }),
     columnHelper.accessor("cost_price", {
-      header: sortable("Cost price"), meta: { align: "right" },
-      cell: ({ row }) => <GpuPriceInput gpu={row.original} field="cost_price" label="Cost price" onUpdate={onUpdate} readOnly={!canManage} />,
+      header: sortable("Minimum price"), meta: { align: "right" },
+      cell: ({ row }) => <GpuPriceInput gpu={row.original} field="cost_price" label="Minimum price" onUpdate={onUpdate} readOnly={!canManage} />,
     }),
     columnHelper.display({
       id: "competitorPrices", header: "Competitor prices", meta: { align: "right" },

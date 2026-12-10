@@ -4,6 +4,8 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 const JUSTIFY = { left: "justify-start", center: "justify-center", right: "justify-end" };
 const TEXT = { left: "text-left", center: "text-center", right: "text-right" };
 const alignOf = (column) => column.columnDef.meta?.align ?? "center";
+// The column with `meta.grow` (Product) gets about a third of the width; the rest is shared by the other columns
+const growOf = (column) => (column.columnDef.meta?.grow ? "w-[34%]" : "");
 
 export function GpuTable({ table, emptyMessage, resultCount }) {
   const rows = table.getRowModel().rows;
@@ -21,7 +23,7 @@ export function GpuTable({ table, emptyMessage, resultCount }) {
                     <th
                       key={header.id}
                       scope="col"
-                      className={`h-10 whitespace-nowrap px-3 text-xs font-medium text-muted-foreground ${TEXT[align]}`}
+                      className={`h-10 whitespace-nowrap px-3 text-xs font-medium text-muted-foreground ${TEXT[align]} ${growOf(header.column)}`}
                     >
                       {header.isPlaceholder ? null : (
                         <div className={`flex ${JUSTIFY[align]}`}>

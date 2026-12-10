@@ -28,7 +28,7 @@ export function validateRamForm(values, links, brands) {
     ["speed", "Enter the RAM speed in MHz."],
     ["ramSeries", "Enter the RAM series."],
     ["mrp_price", "Enter the MRP."],
-    ["sale_price", "Enter the sale price."],
+    ["sale_price", "Enter the quote price."],
   ];
 
   for (const [field, message] of required) {
@@ -69,7 +69,7 @@ export function validateRamForm(values, links, brands) {
     const raw = values[field].trim();
     if (!raw) continue;
     const number = Number(raw);
-    const label = field === "mrp_price" ? "MRP" : field === "sale_price" ? "Sale price" : "Cost price";
+    const label = field === "mrp_price" ? "MRP" : field === "sale_price" ? "Quote price" : "Minimum price";
     if (!Number.isFinite(number)) {
       errors[field] = `${label} must be a number.`;
     } else if (number <= 0) {
@@ -82,7 +82,7 @@ export function validateRamForm(values, links, brands) {
     !errors.sale_price &&
     Number(values.sale_price) > Number(values.mrp_price)
   ) {
-    errors.sale_price = "Sale price can't be higher than the MRP.";
+    errors.sale_price = "Quote price can't be higher than the MRP.";
   }
 
   const seenSources = new Set();

@@ -35,8 +35,8 @@ export const specFields = [
 
 export const priceFields = [
   { name: "mrp_price", label: "MRP", required: true, type: "number", min: 1, step: 1, placeholder: "59999", prefix: "₹" },
-  { name: "sale_price", label: "Sale price", required: true, type: "number", min: 1, step: 1, placeholder: "49999", prefix: "₹" },
-  { name: "cost_price", label: "Cost price", required: false, type: "number", min: 1, step: 1, placeholder: "Optional", prefix: "₹" },
+  { name: "sale_price", label: "Quote price", required: true, type: "number", min: 1, step: 1, placeholder: "49999", prefix: "₹" },
+  { name: "cost_price", label: "Minimum price", required: false, type: "number", min: 1, step: 1, placeholder: "Optional", prefix: "₹" },
 ];
 
 export const nameField = {
@@ -107,7 +107,7 @@ export function getDiscountHint(mrp, sale) {
   const m = Number(mrp);
   const s = Number(sale);
   if (!mrp || !sale || !Number.isFinite(m) || !Number.isFinite(s) || m <= 0) return null;
-  if (s > m) return { tone: "error", text: "Sale price is higher than MRP." };
+  if (s > m) return { tone: "error", text: "Quote price is higher than MRP." };
   const off = Math.round(((m - s) / m) * 100);
   return { tone: "muted", text: off > 0 ? `${off}% off MRP` : "Same as MRP" };
 }

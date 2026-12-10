@@ -15,7 +15,7 @@ async function update() {
 
     const result = await collection.updateMany(
       {
-        category: "cabinates",
+        category: "motherboards",
         "urls.siteName": "vishalperipherals",
       },
       [

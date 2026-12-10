@@ -359,7 +359,7 @@ export function RamFormSheet({ mode = "create", ram, onSubmit }) {
                   />
                   <RamInputField
                     id={`${idPrefix}-sale_price`}
-                    label="Sale price"
+                    label="Quote price"
                     value={values.sale_price}
                     type="number"
                     min="1"
@@ -373,7 +373,7 @@ export function RamFormSheet({ mode = "create", ram, onSubmit }) {
                   {isEditing && !hidesCostPrice(ram) && (
                     <RamInputField
                       id={`${idPrefix}-cost_price`}
-                      label="Cost price"
+                      label="Minimum price"
                       required={false}
                       value={values.cost_price}
                       type="number"
@@ -388,7 +388,7 @@ export function RamFormSheet({ mode = "create", ram, onSubmit }) {
                   )}
                 </div>
                 <p className="mt-2 text-xs text-muted-foreground">
-                  Sale price must be no higher than MRP.
+                  Quote price must be no higher than MRP.
                 </p>
               </section>
 

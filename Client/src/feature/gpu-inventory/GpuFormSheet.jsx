@@ -469,7 +469,7 @@ function RequiredMark() {
   );
 }
 
-// Footer: "Fix 3 fields: Brand · Sale price · Link 2" — each name jumps to its field.
+// Footer: "Fix 3 fields: Brand · Quote price · Link 2" — each name jumps to its field.
 function FieldErrorSummary({ fieldErrors, onJump }) {
   const fields = FIELD_ORDER.filter((field) => fieldErrors[field]);
   if (fields.length === 0) {
