@@ -2,5 +2,5 @@ name: Development
 values:
   - key: base_url
     value: ''
-  - key: token
-    secret: true
+  - key: bearer token
+    value: ''

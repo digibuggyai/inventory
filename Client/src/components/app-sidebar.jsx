@@ -1,7 +1,6 @@
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
   SidebarHeader,
   SidebarGroupLabel,
@@ -10,9 +9,16 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { CircuitBoard, Cpu, Fan, Gpu, HardDrive, MemoryStick, Plug2 } from "lucide-react";
+import {
+  CircuitBoard,
+  Cpu,
+  Fan,
+  Gpu,
+  HardDrive,
+  MemoryStick,
+  Plug2,
+} from "lucide-react";
 import { MonitorPc } from "@/components/icons/monitor-pc";
-import { AdminLoginDialog } from "@/components/auth/AdminLoginDialog";
 
 import logo from "../assets/logo.svg";
 
@@ -27,7 +33,7 @@ const categories = [
   { id: "cabinet", label: "Cabinet", Icon: MonitorPc },
 ];
 
-export function AppSidebar({ activeCategory, onCategoryChange, isAdmin, onLoginSuccess, onLogoutSuccess }) {
+export function AppSidebar({ activeCategory, onCategoryChange }) {
   return (
     <Sidebar>
       {/* header */}
@@ -57,13 +63,6 @@ export function AppSidebar({ activeCategory, onCategoryChange, isAdmin, onLoginS
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="border-t">
-        <AdminLoginDialog
-          isAdmin={isAdmin}
-          onLoginSuccess={onLoginSuccess}
-          onLogoutSuccess={onLogoutSuccess}
-        />
-      </SidebarFooter>
     </Sidebar>
   );
 }

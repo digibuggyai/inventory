@@ -13,7 +13,10 @@ const STORES = [
     siteName: "vishalperipherals",
     pattern: /^https?:\/\/(www\.)?vishalperipherals\.com(\/|$)/i,
     // Shopify product JSON lives at "<product url>.js"
-    toStoredLink: (link) => (link.endsWith(".js") ? link : `${link}.js`),
+    toStoredLink: (link) => {
+      const cleanLink = link.split("?")[0];
+      return cleanLink.endsWith(".js") ? cleanLink : `${cleanLink}.js`;
+    },
   },
 ];
 

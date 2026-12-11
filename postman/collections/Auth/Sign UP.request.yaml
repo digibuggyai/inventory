@@ -5,10 +5,10 @@ body:
   type: json
   content: |-
     {
-      "name": "test user",
-      "email": "you@example.com",
-      "password": "atleast8chars",
-      "passwordConfirm": "atleast8chars"
+        "name": "Sale",
+        "email": "sale@digibuggy.com",
+        "password": "digibuggy@987",
+        "passwordConfirm": "digibuggy@987"
     }
 auth:
   type: bearer

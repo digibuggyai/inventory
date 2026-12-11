@@ -1,5 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import api from "@/services/api";
+import { getUserFriendlyError } from "@/lib/user-friendly-errors";
+import { LoginPage } from "@/components/auth/LoginPage";
+import { UserMenu } from "@/components/auth/UserMenu";
 import {
   SidebarProvider,
   SidebarTrigger,
@@ -56,7 +59,10 @@ function getInitialCategory() {
 
 function App() {
   const [activeCategory, setActiveCategory] = useState(getInitialCategory);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [authStatus, setAuthStatus] = useState("checking");
+  const [currentUser, setCurrentUser] = useState(null);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState("");
   const authRequestRef = useRef(0);
 
   useEffect(() => {
@@ -74,26 +80,58 @@ function App() {
     api.get("/v1/users/me", { signal: controller.signal })
       .then((response) => {
         if (requestId === authRequestRef.current) {
-          setIsAdmin(response.data?.data?.user?.role === "admin");
+          const user = response.data?.data?.user ?? null;
+          setCurrentUser(user);
+          setAuthStatus(user ? "authenticated" : "unauthenticated");
         }
       })
       .catch(() => {
         if (!controller.signal.aborted && requestId === authRequestRef.current) {
-          setIsAdmin(false);
+          setCurrentUser(null);
+          setAuthStatus("unauthenticated");
         }
       });
 
     return () => controller.abort();
   }, []);
 
-  function handleAdminLogin(user) {
+  async function handleLogin(credentials) {
+    const response = await api.post("/v1/users/login", credentials);
+    const user = response.data?.data?.user;
+    if (!user) throw new Error("The server did not return the signed-in user.");
+
     authRequestRef.current += 1;
-    setIsAdmin(user?.role === "admin");
+    setCurrentUser(user);
+    setAuthStatus("authenticated");
   }
 
-  function handleAdminLogout() {
-    authRequestRef.current += 1;
-    setIsAdmin(false);
+  async function handleLogout() {
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+    setLogoutError("");
+
+    try {
+      await api.get("/v1/users/logout");
+      authRequestRef.current += 1;
+      setCurrentUser(null);
+      setAuthStatus("unauthenticated");
+    } catch (error) {
+      setLogoutError(getUserFriendlyError(error));
+    } finally {
+      setIsLoggingOut(false);
+    }
+  }
+
+  if (authStatus === "checking") {
+    return (
+      <main className="grid min-h-dvh place-items-center bg-muted/30 p-4">
+        <p role="status" className="text-sm text-muted-foreground">Checking your session…</p>
+      </main>
+    );
+  }
+
+  if (authStatus !== "authenticated") {
+    return <LoginPage onLogin={handleLogin} />;
   }
 
   const title = {
@@ -121,14 +159,17 @@ function App() {
       <AppSidebar
         activeCategory={activeCategory}
         onCategoryChange={setActiveCategory}
-        isAdmin={isAdmin}
-        onLoginSuccess={handleAdminLogin}
-        onLogoutSuccess={handleAdminLogout}
       />
       <SidebarInset className="min-w-0">
         <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-background px-3 sm:px-4">
           <SidebarTrigger />
-          <h1 className="truncate font-semibold">{title}</h1>
+          <h1 className="min-w-0 flex-1 truncate font-semibold">{title}</h1>
+          <UserMenu
+            user={currentUser}
+            onLogout={handleLogout}
+            isLoggingOut={isLoggingOut}
+            logoutError={logoutError}
+          />
         </header>
         <div className="mx-auto w-full min-w-0 max-w-screen-2xl flex-1 p-3 sm:p-4 md:p-6">
           <Suspense
@@ -138,7 +179,7 @@ function App() {
               </div>
             )}
           >
-            <ActiveComponent canManage={isAdmin} />
+            <ActiveComponent canManage={currentUser?.role === "admin"} />
           </Suspense>
         </div>
       </SidebarInset>
