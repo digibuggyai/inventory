@@ -1,5 +1,0 @@
-$kind: http-request
-description: Give all the data that we have to fill in the form , for example brands ,chipsets, memtypes, memsizes, editions
-url: "{{base_url}}/api/v1/formdata/brands"
-method: GET
-order: 2000

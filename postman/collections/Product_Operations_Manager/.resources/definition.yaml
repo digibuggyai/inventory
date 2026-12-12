@@ -1,5 +1,0 @@
-$kind: collection
-name: Product Operations Manager
-variables:
-  - key: base_url
-    value: 'http://localhost:8089'

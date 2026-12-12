@@ -1,4 +1,0 @@
-$kind: http-request
-url: "{{base_url}}/api/v1/cabinet/6b156cfaf202d7859c197508"
-method: GET
-order: 3000

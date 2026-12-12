@@ -1,6 +1,0 @@
-name: Development
-values:
-  - key: base_url
-    value: ''
-  - key: bearer token
-    value: ''

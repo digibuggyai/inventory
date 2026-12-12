@@ -1,5 +1,0 @@
-$kind: http-request
-description: Scrape Product for other site
-url: "{{base_url}}/api/v1/comp/6b15912cd5e7a342c82d48d2/priceupdate"
-method: PATCH
-order: 3000

@@ -1,5 +1,0 @@
-$kind: http-request
-description: delete the comp from everywhere
-url: "{{base_url}}/api/v1/comp/6b1469c9c935f28d881cb5b7/delete"
-method: DELETE
-order: 6000

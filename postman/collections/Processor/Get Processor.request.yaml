@@ -1,4 +1,0 @@
-$kind: http-request
-url: "{{base_url}}/api/v1/processor/6b1469c9c935f28d881cb5b7"
-method: GET
-order: 3000

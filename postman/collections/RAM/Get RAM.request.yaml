@@ -1,4 +1,0 @@
-$kind: http-request
-url: "{{base_url}}/api/v1/gpu/6b0f349b39d08166704575fb"
-method: GET
-order: 3000
