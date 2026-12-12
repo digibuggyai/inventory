@@ -9,8 +9,8 @@ const hpp = require("hpp");
 const compression = require("compression");
 const cors = require("cors");
 const userRouter = require("./routes/userRoutes");
-const adminOnlyMiddleware = require("./middleware/adminOnlyMiddleware");
 const isLoginMiddleware = require("./middleware/isLoginMiddleware");
+const disrepencyRouter = require("../src/routes/disrepencyRoutes");
 const cabinetRouter = require("../src/routes/cabinetRoutes");
 const cpuCoolerRouter = require("../src/routes/cpuCoolerRoutes");
 const motherboardRouter = require("../src/routes/motherboardRoutes");
@@ -98,10 +98,9 @@ app.get("/api/v1/health", (req, res) => {
 app.use("/api/v1/users", userRouter);
 //only login user can use this application
 app.use(isLoginMiddleware.isLogin);
-// Every route below: GET is open, everything else is admin only
-app.use(adminOnlyMiddleware.adminOnlyWrites);
 
 app.use("/api/v1/formdata", formDataRouter);
+app.use("/api/v1/discrepancy", disrepencyRouter);
 app.use("/api/v1/comp", componentRouter);
 //components
 app.use("/api/v1/gpu", gpuRouter);

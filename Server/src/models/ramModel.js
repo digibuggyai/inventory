@@ -39,7 +39,7 @@ ramSchema.pre("save", function () {
 });
 
 const RAM = (module.exports = Component.discriminator(
-  "ram-modules",
+  "ram",
   ramSchema,
 ));
 module.exports = RAM;

@@ -56,5 +56,12 @@ class ApiFeatures {
     this.query = this.query.skip(skip).limit(limit);
     return this;
   }
+
+  populate(popOptions) {
+    if (popOptions) {
+      this.query = this.query.populate(popOptions);
+    }
+    return this;
+  }
 }
 module.exports = ApiFeatures;

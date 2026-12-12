@@ -46,7 +46,7 @@ storageSchema.pre("save", function () {
 });
 
 const Storage = (module.exports = Component.discriminator(
-  "storage_devices",
+  "storage",
   storageSchema,
 ));
 module.exports = Storage;

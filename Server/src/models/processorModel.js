@@ -23,7 +23,7 @@ processorSchema.pre("save", function () {
 });
 
 const Processor = (module.exports = Component.discriminator(
-  "processors",
+  "processor",
   processorSchema,
 ));
 module.exports = Processor;

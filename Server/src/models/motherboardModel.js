@@ -33,5 +33,5 @@ motherboardSchema.pre("save", function () {
   this.unique_id = `${this.brand.name}-${this.name}-${this.ramType.type_id}-${this.socket.socketName}-${this.chipset}`;
 });
 
-const Motherboard = Component.discriminator("motherboards", motherboardSchema);
+const Motherboard = Component.discriminator("motherboard", motherboardSchema);
 module.exports = Motherboard;

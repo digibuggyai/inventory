@@ -34,7 +34,7 @@ gpuSchema.pre("save", function () {
 });
 
 const GPU = (module.exports = Component.discriminator(
-  "graphics_cards",
+  "gpu",
   gpuSchema,
 ));
 module.exports = GPU;

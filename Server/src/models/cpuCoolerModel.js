@@ -27,5 +27,5 @@ cpuCoolerSchema.pre("save", function () {
   this.unique_id = `${this.coolerType}-${this.variant}-${this.name}`;
 });
 
-const CpuCooler = Component.discriminator("cooling_systems", cpuCoolerSchema);
+const CpuCooler = Component.discriminator("cooler", cpuCoolerSchema);
 module.exports = CpuCooler;

@@ -29,5 +29,5 @@ cabinetSchema.pre("save", function () {
   this.unique_id = `${this.name}`;
 });
 
-const Cabinet = Component.discriminator("cabinates", cabinetSchema);
+const Cabinet = Component.discriminator("cabinet", cabinetSchema);
 module.exports = Cabinet;

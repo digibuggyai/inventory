@@ -4,9 +4,13 @@ const AppError = require("../../utils/AppError");
 const ApiFeatures = require("../../utils/ApiFeatures");
 const digibuggy = require("../../utils/digibuggyHuman/DigiBuggy");
 
-exports.deleteOne = (Model) =>
+exports.deleteOne = (Model, { buildFilter } = {}) =>
   catchAsync(async (req, res, next) => {
-    const doc = await Model.findByIdAndDelete(req.params.id);
+    const filter = {
+      _id: req.params.id,
+      ...(buildFilter ? buildFilter(req) : {}),
+    };
+    const doc = await Model.findOneAndDelete(filter);
     if (!doc) {
       return next(new AppError("No document is found", 404));
     }
@@ -145,7 +149,7 @@ exports.createOne = (Model, buildPayload) =>
     });
   });
 
-exports.getOne = (Model, popOptions) =>
+exports.getOne = (Model, { popOptions } = {}) =>
   catchAsync(async (req, res, next) => {
     let query = Model.findById(req.params.id);
     if (popOptions) query = query.populate(popOptions);
@@ -161,22 +165,63 @@ exports.getOne = (Model, popOptions) =>
     });
   });
 
-exports.getAll = (Model) =>
+exports.getAll = (Model, { buildFilter, popOptions } = {}) =>
   catchAsync(async (req, res, next) => {
-    //Allow nested routes
-    let filter = {}; // this only work for nested tour/review
-    if (req.params.tourID) filter = { tour: req.params.tourID };
+    const filter = buildFilter ? buildFilter(req) : {};
+    Object.keys(filter).forEach((key) => delete req.query[key]); // deletes req.query.userId
     const features = new ApiFeatures(Model.find(filter), req.query)
       .filter()
       .sort()
       .limitFields()
-      .pagination();
+      .pagination()
+      .populate(popOptions);
     const docs = await features.query;
     res.status(200).json({
       status: "success",
       length: docs.length,
       data: {
         data: docs,
+      },
+    });
+  });
+
+exports.updateWhere = (
+  Model,
+  { buildFilter, allowedFields = [], extra, notFoundMessage } = {},
+) =>
+  catchAsync(async (req, res, next) => {
+    // 1) which document: always by id, plus any forced conditions
+    const filter = {
+      _id: req.params.id,
+      ...(buildFilter ? buildFilter(req) : {}),
+    };
+
+    // 2) what to change: only the allowed fields from the body
+    const update = {};
+    allowedFields.forEach((field) => {
+      if (Object.hasOwn(req.body ?? {}, field)) {
+        update[field] = req.body[field];
+      }
+    });
+    if (Object.keys(update).length === 0) {
+      return next(new AppError("Nothing to update", 400));
+    }
+
+    // 3) values the server sets itself (never from the body)
+    Object.assign(update, extra ? extra(req) : {});
+
+    const doc = await Model.findOneAndUpdate(filter, update, {
+      returnDocument: "after", // send back the updated doc
+      runValidators: true, // check enum, required, etc.
+    });
+    if (!doc) {
+      return next(new AppError(notFoundMessage || "No document is found", 404));
+    }
+
+    res.status(200).json({
+      status: "success",
+      data: {
+        data: doc,
       },
     });
   });

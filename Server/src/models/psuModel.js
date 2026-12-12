@@ -30,7 +30,7 @@ psuSchema.pre("save", function () {
 });
 
 const PSU = (module.exports = Component.discriminator(
-  "power_supply_units",
+  "psu",
   psuSchema,
 ));
 module.exports = PSU;
