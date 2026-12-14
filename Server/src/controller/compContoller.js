@@ -4,16 +4,17 @@ const AppError = require("../../utils/AppError");
 const PriceScraper = require("../../utils/PriceScraper");
 const catchAsync = require("../../utils/catchAsync");
 const digibuggy = require("../../utils/digibuggyHuman/DigiBuggy");
+const Margin = require("../models/marginModel");
+const DEFAULT_MARGIN = 2;
 const COOLDOWN_MS = process.env.COOLDOWN_MS;
 
-function addMargin(price) {
-  const amount = Number(price);
-
-  if (!Number.isFinite(amount)) {
-    throw new AppError("Invalid scraped price", 400);
-  }
-
-  return Math.round(amount * 1.02);
+function addMargin(price, margin) {
+  const multiplyer = 1 + margin / 100;
+  return Math.round(price * multiplyer);
+}
+async function getMargin(category) {
+  const doc = await Margin.findOne({ category }).lean();
+  return doc?.margin ?? DEFAULT_MARGIN;
 }
 
 exports.updatePrice = catchAsync(async (req, res, next) => {
@@ -44,11 +45,13 @@ exports.updatePrice = catchAsync(async (req, res, next) => {
     .map((site) => sitePriceMap.get(site))
     .find((price) => price?.inStock);
 
+  const margin = await getMargin(comp.category);
+
   // Prepare new prices
   const newCost = selectedPrice
     ? {
-        mrp_price: addMargin(selectedPrice.mrp_price),
-        sale_price: addMargin(selectedPrice.sale_price),
+        mrp_price: addMargin(selectedPrice.mrp_price, margin),
+        sale_price: addMargin(selectedPrice.sale_price, margin),
       }
     : {};
   // check if sale price is not lower than cost price for avs and digi product

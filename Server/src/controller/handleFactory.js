@@ -4,7 +4,7 @@ const AppError = require("../../utils/AppError");
 const ApiFeatures = require("../../utils/ApiFeatures");
 const digibuggy = require("../../utils/digibuggyHuman/DigiBuggy");
 
-exports.deleteOne = (Model, { buildFilter } = {}) =>
+exports.deleteOne = (Model, { buildFilter, notFoundMessage } = {}) =>
   catchAsync(async (req, res, next) => {
     const filter = {
       _id: req.params.id,
@@ -12,7 +12,7 @@ exports.deleteOne = (Model, { buildFilter } = {}) =>
     };
     const doc = await Model.findOneAndDelete(filter);
     if (!doc) {
-      return next(new AppError("No document is found", 404));
+      return next(new AppError(notFoundMessage || "No document is found", 404));
     }
     res.status(202).json({
       status: "success",

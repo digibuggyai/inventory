@@ -57,7 +57,7 @@ export function createCabinetColumns({ onUpdate, onUpdateSource, onDelete, onCre
         cell: ({ row }) => <GpuPriceSyncTime value={row.original.priceUpdatedByLink} priceChanged={priceUpdateStatuses[row.original._id] === "changed"} />,
       },
     ),
-    canManage ? columnHelper.display({
+    columnHelper.display({
       id: "actions", header: () => <span className="sr-only">Actions</span>, meta: { align: "right" },
       cell: ({ row }) => (
         <CabinetRowActions
@@ -68,6 +68,6 @@ export function createCabinetColumns({ onUpdate, onUpdateSource, onDelete, onCre
           canManage={canManage}
         />
       ),
-    }) : null,
+    }),
   ].filter(Boolean));
 }

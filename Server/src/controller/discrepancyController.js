@@ -49,12 +49,13 @@ exports.getDiscrepancyById = handleFactory.getOne(Discrepancy, {
 
 exports.deleteDiscrepancy = handleFactory.deleteOne(Discrepancy, {
   buildFilter: (req) => ({ userId: req.user._id, status: "pending" }),
+  notFoundMessage: "This report has already been reviewed or no longer exists.",
 });
 
 exports.updateMyDiscrepancy = handleFactory.updateWhere(Discrepancy, {
   buildFilter: (req) => ({ userId: req.user._id, status: "pending" }),
   allowedFields: ["discrepancies"],
-  notFoundMessage: "No pending discrepancy found to update",
+  notFoundMessage: "This report has already been reviewed or no longer exists.",
 });
 
 exports.updateDiscrepancy = handleFactory.updateWhere(Discrepancy, {

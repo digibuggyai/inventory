@@ -128,7 +128,7 @@ export function createRamColumns({
         ),
       },
     ),
-    canManage ? columnHelper.display({
+    columnHelper.display({
       id: "actions",
       header: () => <span className="sr-only">Actions</span>,
       meta: { align: "right" },
@@ -141,6 +141,6 @@ export function createRamColumns({
           canManage={canManage}
         />
       ),
-    }) : null,
+    }),
   ].filter(Boolean));
 }

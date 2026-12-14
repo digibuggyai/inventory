@@ -4,3 +4,4 @@ config.env
 .DS_Store
 .claude/
 postman/
+backups/

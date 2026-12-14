@@ -35,6 +35,15 @@ const CoolerComponent = lazy(() =>
 const CabinetComponent = lazy(() =>
   import("@/feature/CabinetComponent").then((module) => ({ default: module.CabinetComponent })),
 );
+const MyReports = lazy(() =>
+  import("@/feature/discrepancy/MyReports").then((module) => ({ default: module.MyReports })),
+);
+const AdminReports = lazy(() =>
+  import("@/feature/discrepancy/AdminReports").then((module) => ({ default: module.AdminReports })),
+);
+const MarginConfigurator = lazy(() =>
+  import("@/feature/margin/MarginConfigurator").then((module) => ({ default: module.MarginConfigurator })),
+);
 
 const ACTIVE_CATEGORY_STORAGE_KEY = "product-operations-manager.active-category";
 const CATEGORY_IDS = [
@@ -46,6 +55,9 @@ const CATEGORY_IDS = [
   "psu",
   "cooler",
   "cabinet",
+  "my-reports",
+  "reports",
+  "margins",
 ];
 
 function getInitialCategory() {
@@ -134,6 +146,13 @@ function App() {
     return <LoginPage onLogin={handleLogin} />;
   }
 
+  const isAdmin = currentUser?.role === "admin";
+  // "My reports" is only for users, "Reports" and "Margins" only for admins
+  const wrongReportsPage = isAdmin
+    ? activeCategory === "my-reports"
+    : activeCategory === "reports" || activeCategory === "margins";
+  const currentView = wrongReportsPage ? "gpu" : activeCategory;
+
   const title = {
     ram: "RAM",
     storage: "Storage",
@@ -142,7 +161,10 @@ function App() {
     psu: "PSU",
     cooler: "Cooler",
     cabinet: "Cabinet",
-  }[activeCategory] ?? "Graphics Cards";
+    "my-reports": "My reports",
+    reports: "Reports",
+    margins: "Margins",
+  }[currentView] ?? "Graphics Cards";
   const ActiveComponent = {
     gpu: GpuComponent,
     ram: RamComponent,
@@ -152,13 +174,17 @@ function App() {
     psu: PsuComponent,
     cooler: CoolerComponent,
     cabinet: CabinetComponent,
-  }[activeCategory] ?? GpuComponent;
+    "my-reports": MyReports,
+    reports: AdminReports,
+    margins: MarginConfigurator,
+  }[currentView] ?? GpuComponent;
 
   return (
     <SidebarProvider>
       <AppSidebar
-        activeCategory={activeCategory}
+        activeCategory={currentView}
         onCategoryChange={setActiveCategory}
+        isAdmin={isAdmin}
       />
       <SidebarInset className="min-w-0">
         <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-background px-3 sm:px-4">
@@ -179,7 +205,7 @@ function App() {
               </div>
             )}
           >
-            <ActiveComponent canManage={currentUser?.role === "admin"} />
+            <ActiveComponent canManage={isAdmin} />
           </Suspense>
         </div>
       </SidebarInset>

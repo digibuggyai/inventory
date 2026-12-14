@@ -193,6 +193,18 @@ const errorRules = [
     message:
       "The app called an API route the server doesn't have. Make sure the backend is up to date and restarted.",
   },
+
+  // Source changes need the product's website page (stockCheckMiddleware)
+  {
+    matches: ({ message }) => /create individual product page first/i.test(message),
+    message: "This product has no website page yet. Create its page first, then change the source.",
+  },
+
+  // Discrepancy reports
+  {
+    matches: ({ message }) => /report has already been reviewed|no pending discrepancy/i.test(message),
+    message: "This report was already reviewed or no longer exists. Refresh your reports to see its latest status.",
+  },
 ];
 
 function messageForDetails(details) {

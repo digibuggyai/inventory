@@ -125,7 +125,7 @@ export function createGpuColumns({
         ),
       },
     ),
-    canManage ? columnHelper.display({
+    columnHelper.display({
       id: "actions",
       header: () => <span className="sr-only">Actions</span>,
       meta: { align: "right" },
@@ -138,6 +138,6 @@ export function createGpuColumns({
           canManage={canManage}
         />
       ),
-    }) : null,
+    }),
   ].filter(Boolean));
 }

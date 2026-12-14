@@ -8,6 +8,7 @@ const mongoSanitize = require("express-mongo-sanitize");
 const hpp = require("hpp");
 const compression = require("compression");
 const cors = require("cors");
+const marginRoute = require("./routes/marginRoutes");
 const userRouter = require("./routes/userRoutes");
 const isLoginMiddleware = require("./middleware/isLoginMiddleware");
 const disrepencyRouter = require("../src/routes/disrepencyRoutes");
@@ -99,6 +100,7 @@ app.use("/api/v1/users", userRouter);
 //only login user can use this application
 app.use(isLoginMiddleware.isLogin);
 
+app.use("/api/v1/margin", marginRoute);
 app.use("/api/v1/formdata", formDataRouter);
 app.use("/api/v1/discrepancy", disrepencyRouter);
 app.use("/api/v1/comp", componentRouter);

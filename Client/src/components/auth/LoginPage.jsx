@@ -33,14 +33,15 @@ export function LoginPage({ onLogin }) {
   }
 
   return (
-    <main className="grid min-h-dvh place-items-center bg-muted/30 p-4">
-      <section className="w-full max-w-sm rounded-xl border bg-card p-6 shadow-sm sm:p-8">
-        <header className="mb-7 flex flex-col items-center text-center">
-          <img src={logo} alt="" className="mb-4 size-14" />
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight">Sign in</h1>
+    // short screens (a phone held sideways) get a smaller logo and less spacing so the form fits
+    <main className="grid min-h-dvh place-items-center bg-muted/30 p-4 [@media(max-height:480px)]:py-3">
+      <section className="w-full max-w-sm rounded-xl border bg-card p-6 shadow-sm sm:p-8 [@media(max-height:480px)]:p-5">
+        <header className="mb-7 flex flex-col items-center text-center [@media(max-height:480px)]:mb-4">
+          <img src={logo} alt="" className="mb-4 size-14 [@media(max-height:480px)]:mb-1 [@media(max-height:480px)]:size-9 [@media(max-height:360px)]:hidden" />
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight [@media(max-height:480px)]:text-xl">Sign in</h1>
         </header>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4 [@media(max-height:480px)]:space-y-3">
           <Field>
             <FieldLabel htmlFor="login-email">Email</FieldLabel>
             <Input
@@ -53,6 +54,7 @@ export function LoginPage({ onLogin }) {
               onChange={(event) => setEmail(event.target.value)}
               disabled={isSubmitting}
               placeholder="you@example.com"
+              className="h-10 sm:h-9"
             />
           </Field>
 
@@ -68,13 +70,13 @@ export function LoginPage({ onLogin }) {
                 onChange={(event) => setPassword(event.target.value)}
                 disabled={isSubmitting}
                 placeholder="Enter your password"
-                className="pr-10"
+                className="h-10 pr-11 sm:h-9"
               />
               <Button
                 type="button"
                 variant="ghost"
-                size="icon-sm"
-                className="absolute right-1 top-1/2 -translate-y-1/2 text-muted-foreground"
+                size="icon"
+                className="absolute right-1 top-1/2 size-8 -translate-y-1/2 text-muted-foreground sm:size-7"
                 aria-label={isPasswordVisible ? "Hide password" : "Show password"}
                 aria-pressed={isPasswordVisible}
                 disabled={isSubmitting}
@@ -92,7 +94,7 @@ export function LoginPage({ onLogin }) {
             </p>
           )}
 
-          <Button type="submit" className="w-full" disabled={isSubmitting}>
+          <Button type="submit" className="h-10 w-full sm:h-9" disabled={isSubmitting}>
             {isSubmitting && <LoaderCircle className="animate-spin" aria-hidden="true" />}
             {isSubmitting ? "Signing in…" : "Sign in"}
           </Button>

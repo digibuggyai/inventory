@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Check, X } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
 import {
@@ -23,6 +24,13 @@ export function GpuPriceInput({ gpu, field, label, onUpdate, readOnly = false })
   const value = draft.priceKey === currentPriceKey ? draft.value : currentPriceKey;
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState("");
+  // a changed value waits for the admin to confirm it (Enter or the check button)
+  const isChanged = value.trim() !== currentPriceKey;
+
+  function resetPrice() {
+    setDraft({ priceKey: currentPriceKey, value: currentPriceKey });
+    setError("");
+  }
 
   async function savePrice() {
     if (isSaving) return;
@@ -105,30 +113,58 @@ export function GpuPriceInput({ gpu, field, label, onUpdate, readOnly = false })
         >
           ₹
         </span>
+        {/* text, not number: scrolling over a number field changes its value */}
         <Input
-          type="number"
-          min="1"
-          step="1"
+          type="text"
+          inputMode="numeric"
+          autoComplete="off"
           required={currentPrice != null}
           value={value}
-          title="Press Enter or leave the field to save"
+          title="Press Enter to save, Esc to undo"
           onChange={(event) => {
             setDraft({ priceKey: currentPriceKey, value: event.target.value });
             setError("");
           }}
-          onBlur={savePrice}
           onKeyDown={(event) => {
             if (event.key === "Enter") {
               event.preventDefault();
-              event.currentTarget.blur();
+              savePrice();
             }
+            if (event.key === "Escape") resetPrice();
           }}
           aria-label={`${label} for ${gpu.name}`}
           aria-busy={isSaving}
+          aria-invalid={Boolean(error)}
           disabled={isSaving}
-          className="h-8 w-24 appearance-none pl-5 pr-2 text-right tabular-nums [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none [-moz-appearance:textfield]"
+          className={`h-8 w-24 pl-5 pr-2 text-right tabular-nums ${
+            isChanged ? "border-amber-500 focus-visible:border-amber-500 focus-visible:ring-amber-500/30" : ""
+          }`}
         />
       </div>
+      {isChanged && (
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={resetPrice}
+            disabled={isSaving}
+            aria-label={`Undo ${label} change for ${gpu.name}`}
+            title="Undo (Esc)"
+            className="inline-flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-40"
+          >
+            <X className="size-3.5" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={savePrice}
+            disabled={isSaving}
+            aria-label={`Save ${label} for ${gpu.name}`}
+            title="Save (Enter)"
+            className="inline-flex size-6 items-center justify-center rounded-md bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-40"
+          >
+            <Check className="size-3.5" aria-hidden="true" />
+          </button>
+        </div>
+      )}
       {error && (
         <p
           role="alert"

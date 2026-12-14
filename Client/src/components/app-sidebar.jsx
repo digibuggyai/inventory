@@ -13,9 +13,11 @@ import {
   CircuitBoard,
   Cpu,
   Fan,
+  Flag,
   Gpu,
   HardDrive,
   MemoryStick,
+  Percent,
   Plug2,
 } from "lucide-react";
 import { MonitorPc } from "@/components/icons/monitor-pc";
@@ -33,7 +35,7 @@ const categories = [
   { id: "cabinet", label: "Cabinet", Icon: MonitorPc },
 ];
 
-export function AppSidebar({ activeCategory, onCategoryChange }) {
+export function AppSidebar({ activeCategory, onCategoryChange, isAdmin = false }) {
   return (
     <Sidebar>
       {/* header */}
@@ -62,6 +64,42 @@ export function AppSidebar({ activeCategory, onCategoryChange }) {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
+        {/* users track the reports they raised, admins review everyone's */}
+        <SidebarGroup>
+          <SidebarGroupLabel>Reports</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  isActive={activeCategory === (isAdmin ? "reports" : "my-reports")}
+                  onClick={() => onCategoryChange(isAdmin ? "reports" : "my-reports")}
+                >
+                  <Flag aria-hidden="true" />
+                  <span>{isAdmin ? "Reports" : "My reports"}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+        {/* only admins set the price margin for each category */}
+        {isAdmin && (
+          <SidebarGroup>
+            <SidebarGroupLabel>Settings</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    isActive={activeCategory === "margins"}
+                    onClick={() => onCategoryChange("margins")}
+                  >
+                    <Percent aria-hidden="true" />
+                    <span>Margins</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
       </SidebarContent>
     </Sidebar>
   );

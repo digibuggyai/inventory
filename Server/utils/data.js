@@ -1,44 +1,31 @@
 const mongoose = require("mongoose");
 require("dotenv").config({ path: "../config.env" });
+const Margin = require("../src/models/marginModel");
+const categories = [
+  "gpu",
+  "ram",
+  "storage",
+  "psu",
+  "processor",
+  "motherboard",
+  "cooler",
+  "cabinet",
+];
 
 const Db = process.env.DATABASE.replace(
   "<db_password>",
   process.env.DATABASE_PASSWORD,
 );
 
-async function update() {
-  try {
-    await mongoose.connect(Db);
-
-    console.log("Database Connected Successfully");
-    const collection = mongoose.connection.db.collection("components");
-
-    const result = await collection.updateMany(
-      {
-        category: "cooling_systems",
-        coolerType: { $exists: true },
-        variant: { $exists: true },
-        name: { $exists: true },
-      },
-      [
-        {
-          $set: {
-            unique_id: {
-              $concat: ["$coolerType", "-", "$variant", "-", "$name"],
-            },
-          },
-        },
-      ],
+(async () => {
+  await mongoose.connect(Db); // use your env var name
+  for (const category of categories) {
+    await Margin.updateOne(
+      { category },
+      { $setOnInsert: { category, margin: 2 } }, // only creates missing ones
+      { upsert: true },
     );
-
-    console.log("Matched:", result.matchedCount);
-    console.log("Modified:", result.modifiedCount);
-  } catch (error) {
-    console.error(error);
-  } finally {
-    await mongoose.disconnect();
-    console.log("\nDatabase connection closed.");
   }
-}
-
-update();
+  console.log("margins seeded");
+  await mongoose.disconnect();
+})();

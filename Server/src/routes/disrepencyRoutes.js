@@ -1,6 +1,7 @@
 const express = require("express");
 const discrepancyController = require("../controller/discrepancyController");
 const adminOnlyMiddleware = require("../middleware/adminOnlyMiddleware");
+const authController = require("../controller/authController");
 //Routers
 const router = express.Router();
 
@@ -12,7 +13,10 @@ router
 router
   .route("/")
   .get(adminOnlyMiddleware.adminOnly, discrepancyController.getAllDiscrepancies)
-  .post(discrepancyController.rasieDiscrepancy);
+  .post(
+    authController.restrictTo("user"),
+    discrepancyController.rasieDiscrepancy,
+  );
 
 router
   .route("/:id")

@@ -60,7 +60,7 @@ export function createCoolerColumns({ onUpdate, onUpdateSource, onDelete, onCrea
         cell: ({ row }) => <GpuPriceSyncTime value={row.original.priceUpdatedByLink} priceChanged={priceUpdateStatuses[row.original._id] === "changed"} />,
       },
     ),
-    canManage ? columnHelper.display({
+    columnHelper.display({
       id: "actions", header: () => <span className="sr-only">Actions</span>, meta: { align: "right" },
       cell: ({ row }) => (
         <CoolerRowActions
@@ -71,6 +71,6 @@ export function createCoolerColumns({ onUpdate, onUpdateSource, onDelete, onCrea
           canManage={canManage}
         />
       ),
-    }) : null,
+    }),
   ].filter(Boolean));
 }

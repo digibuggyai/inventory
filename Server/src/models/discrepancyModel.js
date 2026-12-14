@@ -6,7 +6,7 @@ const discrepancyItemSchema = new mongoose.Schema(
       type: String,
       required: true,
       enum: {
-        values: ["name", "sale_price", "cost_price", "urls", "source", "other"],
+        values: ["name", "sale_price", "cost_price", "urls", "source"],
         message: "{VALUE} field does not exist",
       },
       // name, quotePrice=>sale_price, minimumPrice=>cost_price, link => urls, other
