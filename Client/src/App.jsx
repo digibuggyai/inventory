@@ -137,7 +137,7 @@ function App() {
   if (authStatus === "checking") {
     return (
       <main className="grid min-h-dvh place-items-center bg-muted/30 p-4">
-        <p role="status" className="text-sm text-muted-foreground">Checking your session…</p>
+        <p role="status" className="text-sm text-muted-foreground">Loading…</p>
       </main>
     );
   }
