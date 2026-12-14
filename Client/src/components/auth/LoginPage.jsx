@@ -33,8 +33,9 @@ export function LoginPage({ onLogin }) {
   }
 
   return (
-    // short screens (a phone held sideways) get a smaller logo and less spacing so the form fits
-    <main className="grid min-h-dvh place-items-center bg-muted/30 p-4 [@media(max-height:480px)]:py-3">
+    // phones: the form sits near the top so the keyboard doesn't cover it; centred from sm up
+    // short screens (sideways phone, or keyboard open) get a smaller logo and less spacing
+    <main className="grid min-h-dvh items-start justify-items-center bg-muted/30 p-4 pt-10 sm:items-center sm:pt-4 [@media(max-height:480px)]:py-3">
       <section className="w-full max-w-sm rounded-xl border bg-card p-6 shadow-sm sm:p-8 [@media(max-height:480px)]:p-5">
         <header className="mb-7 flex flex-col items-center text-center [@media(max-height:480px)]:mb-4">
           <img src={logo} alt="" className="mb-4 size-14 [@media(max-height:480px)]:mb-1 [@media(max-height:480px)]:size-9 [@media(max-height:360px)]:hidden" />
