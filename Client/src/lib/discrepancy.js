@@ -12,6 +12,7 @@ export const DISCREPANCY_FIELD_LABELS = {
   name: "Product name",
   urls: "Price link",
   source: "Source",
+  add_url: "Add price link",
 };
 
 export const STATUS_LABELS = {

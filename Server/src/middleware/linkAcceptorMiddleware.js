@@ -39,12 +39,15 @@ exports.linkAcceptor = catchAsync(async (req, res, next) => {
       return next(new AppError("No Product Found", 404));
     }
     comp.urls.forEach((url) => existing.set(url.link, url.toObject()));
+    //url.toObject() this converts json to js object
   }
 
-  const urls = new Map(existing);
+  const urls = new Map();
   for (const raw of req.body.urls) {
     const link = String(raw ?? "").trim();
     const store = STORES.find((s) => s.pattern.test(link));
+    // .test() is a JavaScript RegEx method.
+    // It checks whether the supplied URL matches the regex pattern.
     if (!store) {
       return next(
         new AppError(

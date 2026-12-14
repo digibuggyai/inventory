@@ -157,6 +157,13 @@ function GpuReviewCard({
     }
   }
 
+  // onSavePrices is the category's normal product update (PATCH /v1/{category}/:id).
+  // The server replaces the whole link list, so send the saved links plus the new one.
+  async function addLink(link) {
+    const links = (product.urls ?? []).map((url) => url.link);
+    await onSavePrices(product._id, { urls: [...links, link] });
+  }
+
   async function markReviewed() {
     if (isDirty || isSaving || isReviewing) return;
     setError("");
@@ -237,7 +244,7 @@ function GpuReviewCard({
 
         <aside className="min-w-0 rounded-lg bg-muted/30 p-3">
           <h4 className="mb-2 text-sm font-semibold">Competitor prices</h4>
-          <GpuCompetitorPrices gpu={product} />
+          <GpuCompetitorPrices gpu={product} onAddLink={addLink} />
         </aside>
       </div>
     </article>

@@ -103,7 +103,7 @@ export function createGpuColumns({
       id: "competitorPrices",
       header: "Competitor prices",
       meta: { align: "right" },
-      cell: ({ row }) => <GpuCompetitorPrices gpu={row.original} />,
+      cell: ({ row }) => <GpuCompetitorPrices gpu={row.original} canRequestLink={!canManage} />,
     }),
     columnHelper.accessor("source", {
       header: "Source",

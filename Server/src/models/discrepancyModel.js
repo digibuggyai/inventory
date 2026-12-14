@@ -6,7 +6,14 @@ const discrepancyItemSchema = new mongoose.Schema(
       type: String,
       required: true,
       enum: {
-        values: ["name", "sale_price", "cost_price", "urls", "source"],
+        values: [
+          "name",
+          "sale_price",
+          "cost_price",
+          "urls",
+          "source",
+          "add_url",
+        ],
         message: "{VALUE} field does not exist",
       },
       // name, quotePrice=>sale_price, minimumPrice=>cost_price, link => urls, other
@@ -14,7 +21,9 @@ const discrepancyItemSchema = new mongoose.Schema(
 
     wrong: {
       type: mongoose.Schema.Types.Mixed,
-      required: true,
+      required: function () {
+        return this.field !== "add_url"; // nothing is wrong, a link is missing
+      },
     },
 
     correct: {

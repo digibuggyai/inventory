@@ -156,7 +156,10 @@ function ReportCard({ report, onCancel, onSaved }) {
           </span>
           {report.status === "pending" && (
             <>
-              <ReportIssueDialog product={product ?? { name: "this product" }} report={report} onSaved={onSaved} />
+              {/* link requests are only cancelled, not edited */}
+              {!report.discrepancies.some((item) => item.field === "add_url") && (
+                <ReportIssueDialog product={product ?? { name: "this product" }} report={report} onSaved={onSaved} />
+              )}
               <CancelReportDialog productName={product?.name} onConfirm={onCancel} />
             </>
           )}
@@ -167,11 +170,15 @@ function ReportCard({ report, onCancel, onSaved }) {
         {report.discrepancies.map((item) => (
           <li key={item._id} className="rounded-lg bg-muted/40 px-3 py-2 text-sm">
             <p className="text-xs font-medium text-muted-foreground">{DISCREPANCY_FIELD_LABELS[item.field] ?? item.field}</p>
-            <p className="mt-0.5 flex flex-wrap items-center gap-x-2 break-all">
-              <span className="text-muted-foreground line-through">{formatDiscrepancyValue(item.field, item.wrong)}</span>
-              <ArrowRight className="size-3.5 shrink-0 text-muted-foreground" aria-label="should be" />
-              <span className="font-medium">{formatDiscrepancyValue(item.field, item.correct)}</span>
-            </p>
+            {item.field === "add_url" ? (
+              <p className="mt-0.5 break-all font-medium">{item.correct}</p>
+            ) : (
+              <p className="mt-0.5 flex flex-wrap items-center gap-x-2 break-all">
+                <span className="text-muted-foreground line-through">{formatDiscrepancyValue(item.field, item.wrong)}</span>
+                <ArrowRight className="size-3.5 shrink-0 text-muted-foreground" aria-label="should be" />
+                <span className="font-medium">{formatDiscrepancyValue(item.field, item.correct)}</span>
+              </p>
+            )}
             {item.remark && <p className="mt-1 text-xs text-muted-foreground">{item.remark}</p>}
           </li>
         ))}

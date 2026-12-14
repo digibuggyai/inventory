@@ -1,3 +1,5 @@
+import { Plus } from "lucide-react";
+
 // Small badge in the store's logo colour ("MD" red, "Vishal" indigo).
 // White text on a solid fill stays readable in light and dark mode.
 export function StoreBadge({ source, href, className = "" }) {
@@ -21,6 +23,19 @@ export function StoreBadge({ source, href, className = "" }) {
 
   return (
     <span style={style} className={classes}>
+      {source.label}
+    </span>
+  );
+}
+
+// Dashed outline badge ("+ MD") for a store the product has no link for yet.
+export function MissingStoreBadge({ source }) {
+  return (
+    <span
+      style={{ color: source.color, borderColor: source.color }}
+      className="inline-flex h-5 min-w-12 items-center justify-center gap-px rounded border border-dashed px-0.5 text-[11px] font-semibold leading-none dark:text-foreground! dark:border-foreground/40!"
+    >
+      <Plus className="size-2.5 shrink-0" strokeWidth={3} aria-hidden="true" />
       {source.label}
     </span>
   );

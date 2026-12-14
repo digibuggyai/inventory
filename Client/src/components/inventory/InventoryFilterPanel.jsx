@@ -1,10 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BadgeCheck, ChevronDown, SlidersHorizontal, X } from "lucide-react";
+import { BadgeCheck, Check, ChevronDown, SlidersHorizontal, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { SOURCE_FILTER_OPTIONS } from "@/lib/inventory-filter-options";
 
 const ADMIN_ONLY_FILTER_KEYS = new Set(["isWebsitePage", "needReview"]);
+// brand has its own quick dropdown next to Source, so it's not in the Filters panel
+const BRAND_KEY = "brand.name";
+
+// a filter value as a list ("msi" -> ["msi"])
+function asList(value) {
+  return Array.isArray(value) ? value : value ? [value] : [];
+}
 
 function hasFilterValue(value) {
   return Array.isArray(value)
@@ -29,20 +36,22 @@ export function InventoryFilterPanel({
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [draft, setDraft] = useState(filters);
-  const selectedSources = useMemo(() => {
-    const source = filters.source;
-    return Array.isArray(source) ? source : source ? [source] : [];
-  }, [filters.source]);
+  const selectedSources = useMemo(() => asList(filters.source), [filters.source]);
+  const selectedBrands = useMemo(() => asList(filters[BRAND_KEY]), [filters]);
+  const brandOptions = useMemo(
+    () => groups.flatMap((group) => group.fields).find((field) => field.key === BRAND_KEY)?.options ?? [],
+    [groups],
+  );
   const rootRef = useRef(null);
   const visibleGroups = useMemo(
-    () => canManage
-      ? groups
-      : groups
-          .map((group) => ({
-            ...group,
-            fields: group.fields.filter((field) => !ADMIN_ONLY_FILTER_KEYS.has(field.key)),
-          }))
-          .filter((group) => group.fields.length > 0),
+    () => groups
+      .map((group) => ({
+        ...group,
+        fields: group.fields.filter(
+          (field) => field.key !== BRAND_KEY && (canManage || !ADMIN_ONLY_FILTER_KEYS.has(field.key)),
+        ),
+      }))
+      .filter((group) => group.fields.length > 0),
     [canManage, groups],
   );
   const visibleFilterKeys = useMemo(
@@ -132,19 +141,28 @@ export function InventoryFilterPanel({
       Object.entries(visibleDraft).filter(([, value]) => value !== "" && value != null),
     );
     if (selectedSources.length > 0) nextFilters.source = selectedSources;
+    if (selectedBrands.length > 0) nextFilters[BRAND_KEY] = selectedBrands;
     onApply(nextFilters);
     setIsOpen(false);
   }
 
-  function toggleSource(optionValue) {
-    const nextSources = selectedSources.includes(optionValue)
-      ? selectedSources.filter((value) => value !== optionValue)
-      : [...selectedSources, optionValue];
+  // quick dropdowns (Source, Brand): each tick applies straight away
+  function toggleQuickFilter(key, optionValue) {
+    const selected = asList(filters[key]);
+    const next = selected.includes(optionValue)
+      ? selected.filter((value) => value !== optionValue)
+      : [...selected, optionValue];
     const nextFilters = { ...filters };
-    if (nextSources.length > 0) nextFilters.source = nextSources;
-    else delete nextFilters.source;
+    if (next.length > 0) nextFilters[key] = next;
+    else delete nextFilters[key];
     onApply(nextFilters);
     setIsOpen(false);
+  }
+
+  function clearQuickFilter(key) {
+    const nextFilters = { ...filters };
+    delete nextFilters[key];
+    onApply(nextFilters);
   }
 
   return (
@@ -210,26 +228,26 @@ export function InventoryFilterPanel({
           </Button>
         )}
 
-        <div role="group" aria-label="Filter by source" className="flex flex-wrap items-center gap-1.5">
-          {SOURCE_FILTER_OPTIONS.map((option) => {
-            const isSelected = selectedSources.includes(option.value);
-            return (
-              <button
-                type="button"
-                key={option.value}
-                aria-pressed={isSelected}
-                onClick={() => toggleSource(option.value)}
-                className={`inline-flex h-8 items-center rounded-full border px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 ${
-                  isSelected
-                    ? "border-primary/30 bg-primary/10 text-primary"
-                    : "border-input bg-background text-foreground hover:bg-muted/60"
-                }`}
-              >
-                {option.label}
-              </button>
-            );
-          })}
-        </div>
+        <QuickFilterDropdown
+          label="Source"
+          allLabel="All sources"
+          pluralLabel="sources"
+          options={SOURCE_FILTER_OPTIONS}
+          selected={selectedSources}
+          onToggle={(value) => toggleQuickFilter("source", value)}
+          onClear={() => clearQuickFilter("source")}
+        />
+        {brandOptions.length > 0 && (
+          <QuickFilterDropdown
+            label="Brand"
+            allLabel="All brands"
+            pluralLabel="brands"
+            options={brandOptions}
+            selected={selectedBrands}
+            onToggle={(value) => toggleQuickFilter(BRAND_KEY, value)}
+            onClear={() => clearQuickFilter(BRAND_KEY)}
+          />
+        )}
       </div>
 
       {activeCount > 0 && !isOpen && (
@@ -381,6 +399,108 @@ export function InventoryFilterPanel({
             </div>
           </footer>
         </section>
+      )}
+    </div>
+  );
+}
+
+// Multi-select dropdown for a quick filter (Source, Brand). Each tick applies straight away.
+function QuickFilterDropdown({ label, allLabel, pluralLabel, options, selected, onToggle, onClear }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const rootRef = useRef(null);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    function closeOnOutsideClick(event) {
+      if (!rootRef.current?.contains(event.target)) setIsOpen(false);
+    }
+    function closeOnEscape(event) {
+      if (event.key === "Escape") setIsOpen(false);
+    }
+
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [isOpen]);
+
+  const summary =
+    selected.length === 0
+      ? allLabel
+      : selected.length === 1
+        ? options.find((option) => option.value === selected[0])?.label ?? selected[0]
+        : `${selected.length} ${pluralLabel}`;
+
+  return (
+    <div ref={rootRef} className="relative">
+      <Button
+        type="button"
+        variant={selected.length > 0 ? "secondary" : "outline"}
+        aria-haspopup="true"
+        aria-expanded={isOpen}
+        aria-label={`Filter by ${label.toLowerCase()}: ${summary}`}
+        onClick={() => setIsOpen((open) => !open)}
+        className="rounded-full"
+      >
+        <span className="text-muted-foreground">{label}:</span>
+        {summary}
+        <ChevronDown
+          className={`size-3.5 transition-transform ${isOpen ? "rotate-180" : ""}`}
+          aria-hidden="true"
+        />
+      </Button>
+
+      {isOpen && (
+        <div
+          role="group"
+          aria-label={`Filter by ${label.toLowerCase()}`}
+          className="absolute left-0 top-full z-50 mt-2 w-52 rounded-xl border bg-popover p-1 text-popover-foreground shadow-lg"
+        >
+          <div className="max-h-72 overflow-y-auto">
+            {options.map((option) => {
+              const isSelected = selected.includes(option.value);
+              return (
+                <label
+                  key={option.value}
+                  className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-colors hover:bg-muted"
+                >
+                  <input
+                    type="checkbox"
+                    checked={isSelected}
+                    onChange={() => onToggle(option.value)}
+                    className="peer sr-only"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className={`flex size-4 shrink-0 items-center justify-center rounded border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring/50 ${
+                      isSelected ? "border-primary bg-primary text-primary-foreground" : "border-input bg-background"
+                    }`}
+                  >
+                    {isSelected && <Check className="size-3" strokeWidth={3} />}
+                  </span>
+                  {option.label}
+                </label>
+              );
+            })}
+          </div>
+          {selected.length > 0 && (
+            <div className="mt-1 border-t px-1 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  onClear();
+                  setIsOpen(false);
+                }}
+                className="w-full rounded-lg px-2 py-1.5 text-left text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              >
+                Clear selection
+              </button>
+            </div>
+          )}
+        </div>
       )}
     </div>
   );

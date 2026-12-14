@@ -1,3 +1,5 @@
+import { RequestLinkDialog } from "@/components/discrepancy/RequestLinkDialog";
+import { AddLinkInline } from "./AddLinkInline";
 import { PRICE_SOURCES } from "./priceSources";
 import { StoreBadge } from "./StoreBadge";
 
@@ -39,10 +41,18 @@ function getCompetitorPrices(gpu) {
   });
 }
 
-export function GpuCompetitorPrices({ gpu }) {
+// Each store the product has no link for gets an "Add link" row:
+// canRequestLink (users) sends a request to the admin, onAddLink (admin) adds it right away.
+export function GpuCompetitorPrices({ gpu, canRequestLink = false, onAddLink }) {
   const prices = getCompetitorPrices(gpu);
+  const missing = canRequestLink || onAddLink
+    ? PRICE_SOURCES.filter(
+        (source) =>
+          !prices.some((price) => price.source.siteName === source.siteName),
+      )
+    : [];
 
-  if (prices.length === 0) {
+  if (prices.length === 0 && missing.length === 0) {
     return <span className="text-xs text-muted-foreground">No Link</span>;
   }
 
@@ -70,6 +80,20 @@ export function GpuCompetitorPrices({ gpu }) {
             <span className="text-right text-xs text-muted-foreground">
               No data
             </span>
+          )}
+        </li>
+      ))}
+      {missing.map((source) => (
+        <li key={source.siteName}>
+          {onAddLink ? (
+            <AddLinkInline
+              store={source}
+              missing={missing}
+              productName={gpu.name}
+              onAdd={onAddLink}
+            />
+          ) : (
+            <RequestLinkDialog product={gpu} store={source} />
           )}
         </li>
       ))}

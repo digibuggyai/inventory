@@ -12,6 +12,7 @@ import {
   STATUS_STYLES,
   formatDiscrepancyValue,
 } from "@/lib/discrepancy";
+import { detectPriceSource } from "@/feature/gpu-inventory/priceSources";
 import { getUserFriendlyError } from "@/lib/user-friendly-errors";
 import api from "@/services/api";
 
@@ -36,7 +37,7 @@ const popupClass =
 
 // What the product has for this field right now
 function liveValue(field, product) {
-  if (field === "urls") return (product.urls ?? []).map((url) => url.link);
+  if (field === "urls" || field === "add_url") return (product.urls ?? []).map((url) => url.link);
   return product[field];
 }
 
@@ -49,6 +50,17 @@ function buildFix(item, product, value) {
   if (item.field === "source") {
     // source has its own route (it also updates stock on DigiBuggy)
     return { url: `/v1/comp/${_id}/stock`, body: { source: value } };
+  }
+
+  if (item.field === "add_url") {
+    const store = detectPriceSource(value);
+    if (!store) throw new Error("Not an MD or Vishal product link.");
+    const saved = product.urls ?? [];
+    if (saved.some((url) => url.siteName === store.siteName)) {
+      throw new Error(`This product already has a link from ${store.label}. Change it from the product's edit form, or reject this request.`);
+    }
+    // the server replaces the whole list, so send the saved links plus the new one
+    return { url: `/v1/${category}/${_id}`, body: { urls: [...saved.map((url) => url.link), value] } };
   }
 
   if (item.field === "urls") {
@@ -198,11 +210,15 @@ function AdminReportCard({ report, onReviewed }) {
           <li key={item._id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted/40 px-3 py-2 text-sm">
             <div className="min-w-0 flex-1">
               <p className="text-xs font-medium text-muted-foreground">{DISCREPANCY_FIELD_LABELS[item.field] ?? item.field}</p>
-              <p className="mt-0.5 flex flex-wrap items-center gap-x-2 break-all">
-                <span className="text-muted-foreground line-through">{formatDiscrepancyValue(item.field, item.wrong)}</span>
-                <ArrowRight className="size-3.5 shrink-0 text-muted-foreground" aria-label="should be" />
-                <span className="font-medium">{formatDiscrepancyValue(item.field, item.correct)}</span>
-              </p>
+              {item.field === "add_url" ? (
+                <p className="mt-0.5 break-all font-medium">{item.correct}</p>
+              ) : (
+                <p className="mt-0.5 flex flex-wrap items-center gap-x-2 break-all">
+                  <span className="text-muted-foreground line-through">{formatDiscrepancyValue(item.field, item.wrong)}</span>
+                  <ArrowRight className="size-3.5 shrink-0 text-muted-foreground" aria-label="should be" />
+                  <span className="font-medium">{formatDiscrepancyValue(item.field, item.correct)}</span>
+                </p>
+              )}
               {item.remark && <p className="mt-1 text-xs text-muted-foreground">“{item.remark}”</p>}
             </div>
             {isPending && product && (
@@ -288,7 +304,9 @@ function ApplyFixDialog({ item, reportId, productId, category, resolvesReport, i
   const now = product ? liveValue(item.field, product) : null;
   const nowText = Array.isArray(now) ? (now.length ? now.join("\n") : "No link saved") : formatDiscrepancyValue(item.field, now);
   const newValue = value.trim();
-  const alreadyFixed = Boolean(product) && newValue !== "" && (Array.isArray(now)
+  const alreadyFixed = Boolean(product) && newValue !== "" && (item.field === "add_url"
+    ? now.some((link) => link.replace(/\.js$/i, "") === newValue.replace(/\.js$/i, ""))
+    : Array.isArray(now)
     ? now.includes(newValue) && !now.includes(item.wrong)
     : String(now) === newValue);
   const valueId = `fix-value-${item._id}`;
@@ -413,7 +431,9 @@ function ApplyFixDialog({ item, reportId, productId, category, resolvesReport, i
         <Dialog.Popup className={popupClass}>
           <Dialog.Title className="text-lg font-semibold">{resolvesReport ? "Apply fix and resolve?" : "Apply this fix?"}</Dialog.Title>
           <Dialog.Description className="mt-1 text-sm text-muted-foreground">
-            This changes the product’s {label.toLowerCase()} here and on the DigiBuggy website.
+            {item.field === "add_url"
+              ? "This adds the link to the product’s price links."
+              : `This changes the product’s ${label.toLowerCase()} here and on the DigiBuggy website.`}
             {resolvesReport
               ? " The report is then marked resolved."
               : ` ${itemsLeft - 1} more issue${itemsLeft - 1 === 1 ? "" : "s"} on this report after this one.`}
@@ -436,7 +456,7 @@ function ApplyFixDialog({ item, reportId, productId, category, resolvesReport, i
               <div>
                 <dt>
                   <label htmlFor={valueId} className="text-xs font-medium text-muted-foreground">
-                    {item.field === "urls" ? "New link" : "Change to"}
+                    {item.field === "urls" ? "New link" : item.field === "add_url" ? "Link to add" : "Change to"}
                   </label>
                 </dt>
                 <dd className="mt-1">

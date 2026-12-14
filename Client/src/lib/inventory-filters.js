@@ -15,26 +15,18 @@ export function inventoryListUrl(endpoint, filters = {}) {
   return `${endpoint}?${params.toString()}`;
 }
 
+// The server takes one value per field, so a multi-select (several sources or brands)
+// becomes one request per combination; the results are merged afterwards.
 export function inventoryListUrls(endpoint, filters = {}) {
-  const cleanFilters = cleanInventoryFilters(filters);
-  const sources = Array.isArray(cleanFilters.source)
-    ? [...new Set(cleanFilters.source)]
-    : null;
-
-  if (!sources || sources.length <= 1) {
-    return [
-      inventoryListUrl(
-        endpoint,
-        sources?.length === 1
-          ? { ...cleanFilters, source: sources[0] }
-          : cleanFilters,
-      ),
-    ];
+  let combinations = [{}];
+  for (const [field, value] of Object.entries(cleanInventoryFilters(filters))) {
+    const values = Array.isArray(value) ? [...new Set(value)] : [value];
+    combinations = combinations.flatMap((combination) =>
+      values.map((single) => ({ ...combination, [field]: single })),
+    );
   }
 
-  return sources.map((source) =>
-    inventoryListUrl(endpoint, { ...cleanFilters, source }),
-  );
+  return combinations.map((combination) => inventoryListUrl(endpoint, combination));
 }
 
 const SOURCE_ORDER = new Map([
