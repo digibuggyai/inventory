@@ -86,7 +86,7 @@ export function RequestLinkDialog({ product, store }) {
             type="button"
             aria-label={`Request a ${store.label} link for ${product.name}`}
             title={`Ask an admin to add a ${store.label} link`}
-            className="group -mx-1 grid grid-cols-[3rem_6rem] items-center gap-x-1 rounded px-1 py-px text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="group -mx-1 grid grid-cols-[3.5rem_5.5rem] items-center gap-x-1 rounded px-1 text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
           />
         )}
       >

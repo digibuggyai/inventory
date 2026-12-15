@@ -57,11 +57,11 @@ export function GpuCompetitorPrices({ gpu, canRequestLink = false, onAddLink }) 
   }
 
   return (
-    <ul className="flex flex-col gap-0.5 text-sm">
+    <ul className="flex flex-col gap-1 text-sm">
       {prices.map(({ source, label, link, inStock, salePrice }) => (
         <li
           key={label}
-          className="grid grid-cols-[3rem_6rem] items-center gap-x-1 whitespace-nowrap"
+          className="grid grid-cols-[3.5rem_5.5rem] items-center gap-x-1 whitespace-nowrap"
         >
           <StoreBadge source={source} href={link} />
           {inStock === false ? (

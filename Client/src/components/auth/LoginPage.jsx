@@ -35,16 +35,16 @@ export function LoginPage({ onLogin }) {
   return (
     // phones: the form sits near the top so the keyboard doesn't cover it; centred from sm up
     // short screens (sideways phone, or keyboard open) get a smaller logo and less spacing
-    <main className="grid min-h-dvh items-start justify-items-center bg-muted/30 p-4 pt-10 sm:items-center sm:pt-4 [@media(max-height:480px)]:py-3">
+    <main className="login-theme grid min-h-dvh items-start justify-items-center bg-background p-4 text-foreground pt-10 sm:items-center sm:pt-4 [@media(max-height:480px)]:py-3">
       <section className="w-full max-w-sm rounded-xl border bg-card p-6 shadow-sm sm:p-8 [@media(max-height:480px)]:p-5">
         <header className="mb-7 flex flex-col items-center text-center [@media(max-height:480px)]:mb-4">
-          <img src={logo} alt="" className="mb-4 size-14 [@media(max-height:480px)]:mb-1 [@media(max-height:480px)]:size-9 [@media(max-height:360px)]:hidden" />
+          <img src={logo} alt="" className="mb-4 size-14 mix-blend-multiply [@media(max-height:480px)]:mb-1 [@media(max-height:480px)]:size-9 [@media(max-height:360px)]:hidden" />
           <h1 className="mt-1 text-2xl font-semibold tracking-tight [@media(max-height:480px)]:text-xl">Sign in</h1>
         </header>
 
         <form onSubmit={handleSubmit} className="space-y-4 [@media(max-height:480px)]:space-y-3">
           <Field>
-            <FieldLabel htmlFor="login-email">Email</FieldLabel>
+            <FieldLabel htmlFor="login-email" className="text-base">Email</FieldLabel>
             <Input
               id="login-email"
               type="email"
@@ -55,12 +55,12 @@ export function LoginPage({ onLogin }) {
               onChange={(event) => setEmail(event.target.value)}
               disabled={isSubmitting}
               placeholder="you@example.com"
-              className="h-10 sm:h-9"
+              className="h-10 bg-white md:text-base"
             />
           </Field>
 
           <Field>
-            <FieldLabel htmlFor="login-password">Password</FieldLabel>
+            <FieldLabel htmlFor="login-password" className="text-base">Password</FieldLabel>
             <div className="relative">
               <Input
                 id="login-password"
@@ -71,13 +71,13 @@ export function LoginPage({ onLogin }) {
                 onChange={(event) => setPassword(event.target.value)}
                 disabled={isSubmitting}
                 placeholder="Enter your password"
-                className="h-10 pr-11 sm:h-9"
+                className="h-10 bg-white pr-11 md:text-base"
               />
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="absolute right-1 top-1/2 size-8 -translate-y-1/2 text-muted-foreground sm:size-7"
+                className="absolute right-1 top-1/2 size-8 -translate-y-1/2 text-muted-foreground"
                 aria-label={isPasswordVisible ? "Hide password" : "Show password"}
                 aria-pressed={isPasswordVisible}
                 disabled={isSubmitting}
@@ -89,13 +89,13 @@ export function LoginPage({ onLogin }) {
           </Field>
 
           {error && (
-            <p role="alert" className="flex items-start gap-2 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            <p role="alert" className="flex items-start gap-2 rounded-md bg-destructive/10 px-3 py-2 text-base text-destructive">
               <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               <span>{error}</span>
             </p>
           )}
 
-          <Button type="submit" className="h-10 w-full sm:h-9" disabled={isSubmitting}>
+          <Button type="submit" className="h-10 w-full text-base" disabled={isSubmitting}>
             {isSubmitting && <LoaderCircle className="animate-spin" aria-hidden="true" />}
             {isSubmitting ? "Signing in…" : "Sign in"}
           </Button>

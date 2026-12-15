@@ -41,7 +41,7 @@ export function AppSidebar({ activeCategory, onCategoryChange, isAdmin = false }
       {/* header */}
       <SidebarHeader>
         <div className="flex gap-4 items-center mt-2 px-3">
-          <img src={logo} alt="logo" width={50} />
+          <img src={logo} alt="logo" width={50} className="dark:invert dark:mix-blend-screen" />
           <span className="text-lg">Digibuggy</span>
         </div>
       </SidebarHeader>

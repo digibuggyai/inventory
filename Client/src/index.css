@@ -3,7 +3,8 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
 
-@custom-variant dark (&:is(.dark *));
+/* "dark:" styles apply everywhere except inside .login-theme */
+@custom-variant dark (&:is(.dark *):where(:not(.login-theme, .login-theme *)));
 
 @theme inline {
     --font-heading: var(--font-sans);
@@ -84,6 +85,7 @@
 }
 
 .dark {
+    color-scheme: dark; /* native dropdowns, checkboxes and scrollbars */
     --background: oklch(0.145 0 0);
     --foreground: oklch(0.985 0 0);
     --card: oklch(0.205 0 0);
@@ -115,6 +117,24 @@
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: oklch(0.556 0 0);
+}
+
+/* Login screen: one fixed look, whatever theme is chosen in the app.
+   Soft greys instead of pure white/black (less glare), and strong text and borders
+   so it stays readable on old, dim or low-contrast displays. */
+.login-theme {
+    color-scheme: light;
+    --background: #dfe2e6;
+    --foreground: #1b1f24;
+    --card: #f5f6f7;
+    --primary: #24292f;
+    --primary-foreground: #ffffff;
+    --muted: #e3e6ea;
+    --muted-foreground: #4a5058;
+    --destructive: #a11616;
+    --border: #7b838d;
+    --input: #68707a;
+    --ring: #1d4ed8;
 }
 
 @layer base {

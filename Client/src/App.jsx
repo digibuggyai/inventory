@@ -3,6 +3,7 @@ import api from "@/services/api";
 import { getUserFriendlyError } from "@/lib/user-friendly-errors";
 import { LoginPage } from "@/components/auth/LoginPage";
 import { UserMenu } from "@/components/auth/UserMenu";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import {
   SidebarProvider,
   SidebarTrigger,
@@ -190,6 +191,7 @@ function App() {
         <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-background px-3 sm:px-4">
           <SidebarTrigger />
           <h1 className="min-w-0 flex-1 truncate font-semibold">{title}</h1>
+          <ThemeToggle />
           <UserMenu
             user={currentUser}
             onLogout={handleLogout}
