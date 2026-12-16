@@ -7,6 +7,7 @@ const digibuggy = require("../../utils/digibuggyHuman/DigiBuggy");
 const Margin = require("../models/marginModel");
 const DEFAULT_MARGIN = 2;
 const COOLDOWN_MS = process.env.COOLDOWN_MS;
+const handleFactory = require("../controller/handleFactory");
 
 function addMargin(price, margin) {
   const multiplyer = 1 + margin / 100;
@@ -232,3 +233,5 @@ exports.reviewProduct = catchAsync(async (req, res, next) => {
     message: "Reviewed",
   });
 });
+
+exports.getAllComponents = handleFactory.getAll(Component);
