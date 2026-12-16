@@ -23,6 +23,8 @@ const gpuRouter = require("../src/routes/gpuRoutes");
 const formDataRouter = require("../src/routes/formDataRoutes");
 const componentRouter = require("../src/routes/componentRoutes");
 const AppError = require("../utils/AppError");
+const verifyApiKeyMiddleware = require("../src/middleware/verifyApiKeyMiddleware");
+const compController = require("../src/controller/compContoller");
 const errorHandlerMiddleware = require("./middleware/errorHandlerMiddleware");
 const app = express();
 //Railway sits behind a proxy, so trust it to get the real client IP (needed for rate limiting)
@@ -97,6 +99,11 @@ app.get("/api/v1/health", (req, res) => {
 });
 
 app.use("/api/v1/users", userRouter);
+app.get(
+  "/api/v1/comp",
+  verifyApiKeyMiddleware.verifyApiKey,
+  compController.getAllComponents,
+);
 //only login user can use this application
 app.use(isLoginMiddleware.isLogin);
 
