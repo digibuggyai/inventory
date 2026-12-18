@@ -18,11 +18,25 @@ async function getMargin(category) {
   return doc?.margin ?? DEFAULT_MARGIN;
 }
 
+function checkDay(dayName) {
+  const day = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Kolkata",
+    weekday: "long",
+  }).format(new Date());
+
+  if (day === dayName) {
+    return true;
+  }
+  return false;
+}
+
 exports.updatePrice = catchAsync(async (req, res, next) => {
   let comp = req.component; // loaded (and 404-checked) by priceUpdateCooldown
   if (!comp.urls?.length && ["avs", "digibuggy"].includes(comp.source)) {
-    comp.needReview = true;
-    await comp.save();
+    if (checkDay("Monday")) {
+      comp.needReview = true;
+      await comp.save();
+    }
     return next(
       new AppError(
         "No Url Present For this Product Add Url To update its Price",
@@ -58,7 +72,11 @@ exports.updatePrice = catchAsync(async (req, res, next) => {
   // check if sale price is not lower than cost price for avs and digi product
   if (["avs", "digibuggy"].includes(comp.source)) {
     comp.needReview = !selectedPrice;
-
+    if (Object.keys(newCost).length === 0 && comp.cost_price) {
+      //Add 5% in cost price
+      newCost.sale_price = addMargin(comp.cost_price, 5);
+      newCost.mrp_price = addMargin(newCost.sale_price, 10);
+    }
     if (selectedPrice && newCost.sale_price < comp.cost_price) {
       comp.needReview = true;
     }
@@ -82,14 +100,14 @@ exports.updatePrice = catchAsync(async (req, res, next) => {
     // i am updating priceUpdatedByLink when i am updating by link
     //even if the all sources listed it out of stock
     comp.set({ priceUpdatedByLink: new Date() });
-    if (selectedPrice) {
+    if (Object.keys(newCost).length !== 0) {
       comp.set({
         ...newCost,
       });
     }
 
     comp = await comp.save({ session });
-    if (selectedPrice) {
+    if (Object.keys(newCost).length !== 0) {
       await digibuggy.priceUpdateComp(
         comp.category,
         comp.unique_id,

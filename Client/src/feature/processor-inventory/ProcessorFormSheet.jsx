@@ -281,6 +281,25 @@ export function ProcessorFormSheet({ mode = "create", processor, onSubmit }) {
                     disabled={disabled}
                     onChange={(value) => updateValue("socket", value)}
                   />
+                  <ProcessorInputField
+                    id={`${idPrefix}-cpu`}
+                    label="CPU"
+                    value={values.cpu}
+                    placeholder="e.g. intel core i5-14600k"
+                    error={fieldErrors.cpu}
+                    disabled={isSubmitting}
+                    onChange={(value) => updateValue("cpu", value)}
+                  />
+                </div>
+              </section>
+
+              <section>
+                <h3 className="mb-3 text-sm font-semibold">Performance</h3>
+                <div className="grid grid-cols-2 items-start gap-4 sm:grid-cols-4">
+                  <ProcessorInputField id={`${idPrefix}-core_count`} label="Cores" value={values.core_count} type="number" min="1" step="1" placeholder="14" error={fieldErrors.core_count} disabled={isSubmitting} onChange={(value) => updateValue("core_count", value)} />
+                  <ProcessorInputField id={`${idPrefix}-thread_count`} label="Threads" value={values.thread_count} type="number" min="1" step="1" placeholder="20" error={fieldErrors.thread_count} disabled={isSubmitting} onChange={(value) => updateValue("thread_count", value)} />
+                  <ProcessorInputField id={`${idPrefix}-single_core_score`} label="Single-core score" value={values.single_core_score} type="number" min="1" step="1" placeholder="2505" error={fieldErrors.single_core_score} disabled={isSubmitting} onChange={(value) => updateValue("single_core_score", value)} />
+                  <ProcessorInputField id={`${idPrefix}-multi_core_score`} label="Multi-core score" value={values.multi_core_score} type="number" min="1" step="1" placeholder="16963" error={fieldErrors.multi_core_score} disabled={isSubmitting} onChange={(value) => updateValue("multi_core_score", value)} />
                 </div>
               </section>
 

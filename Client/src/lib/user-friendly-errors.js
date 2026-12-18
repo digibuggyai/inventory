@@ -22,6 +22,11 @@ export const FIELD_LABELS = {
   chipset: "Chipset",
   cardLineUp: "Card lineup",
   edition: "Edition",
+  cpu: "CPU",
+  core_count: "Cores",
+  thread_count: "Threads",
+  single_core_score: "Single-core score",
+  multi_core_score: "Multi-core score",
   memory_size: "Memory size",
   memory_type: "Memory type",
   mrp_price: "MRP",
@@ -71,6 +76,11 @@ function getErrorDetails(error) {
     field: error?.field ?? "",
   };
 }
+
+// "Missing required Processor fields: cpu, core_count" -> ["cpu", "core_count"]
+const getMissingProcessorFields = (message) =>
+  /missing required processor fields:\s*(.+)/i.exec(message)?.[1]
+    .split(",").map((field) => field.trim()).filter(Boolean) ?? [];
 
 const formatList = (items) =>
   !items?.length
@@ -126,6 +136,11 @@ const errorRules = [
     matches: ({ message }) => /product not found on the digibuggy site/i.test(message),
     message:
       "This product doesn't exist on DigiBuggy (no match for its unique ID), so nothing was changed. Check it exists there with the same specs.",
+  },
+  {
+    matches: ({ message }) => getMissingProcessorFields(message).length > 0,
+    message: ({ message }) =>
+      `Nothing was saved. DigiBuggy also needs ${formatList(getMissingProcessorFields(message).map(getFieldLabel))} for this processor. Open Edit, fill in what's missing, then save again.`,
   },
   {
     matches: ({ message }) => /unknown field: /i.test(message),
@@ -357,6 +372,10 @@ function mapServerFieldErrors(details) {
     if (check.pattern.test(message)) {
       fieldErrors[check.field] = check.message;
     }
+  }
+
+  for (const field of getMissingProcessorFields(message)) {
+    if (FIELD_LABELS[field]) fieldErrors[field] = `Fill in ${getFieldLabel(field)}.`;
   }
 
   if (/provide either mdcomputer or vishalperipherals link|urls must be a list/i.test(message)) {

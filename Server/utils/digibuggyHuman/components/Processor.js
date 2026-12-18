@@ -13,6 +13,11 @@ class Processor extends Component {
     mrp_price,
     sale_price,
     socket_id,
+    single_core_score,
+    multi_core_score,
+    cpu,
+    core_count,
+    thread_count,
     imagePath = null,
   } = {}) {
     //on every update we need to send change as well as Uncahanged data
@@ -48,6 +53,11 @@ class Processor extends Component {
     body.append("mrp_price", String(mrp_price));
     body.append("sale_price", String(sale_price));
     body.append("socket_id", String(socket_id));
+    body.append("single_core_score", String(single_core_score));
+    body.append("multi_core_score", String(multi_core_score));
+    body.append("cpu", String(cpu));
+    body.append("core_count", String(core_count));
+    body.append("thread_count", String(thread_count));
 
     const response = await this.submitForm(action, body);
     if (response.data.success !== true) {
@@ -66,6 +76,11 @@ class Processor extends Component {
     mrp_price,
     sale_price,
     socket_id,
+    single_core_score,
+    multi_core_score,
+    cpu,
+    core_count,
+    thread_count,
     imagePath = null,
   } = {}) {
     const requiredFields = {
@@ -76,6 +91,11 @@ class Processor extends Component {
       mrp_price,
       sale_price,
       socket_id,
+      single_core_score,
+      multi_core_score,
+      cpu,
+      core_count,
+      thread_count,
     };
 
     const missingFields = Object.entries(requiredFields)
@@ -108,6 +128,11 @@ class Processor extends Component {
     body.append("mrp_price", String(mrp_price));
     body.append("sale_price", String(sale_price));
     body.append("socket_id", String(socket_id));
+    body.append("single_core_score", String(single_core_score));
+    body.append("multi_core_score", String(multi_core_score));
+    body.append("cpu", String(cpu));
+    body.append("core_count", String(core_count));
+    body.append("thread_count", String(thread_count));
 
     const resp = await this.submitForm(`${this.category}/${id}`, body);
     if (!resp.data.includes("updated successfully.")) {
