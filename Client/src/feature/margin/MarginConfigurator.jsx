@@ -12,7 +12,10 @@ const MIN_MARGIN = -99;
 const MAX_MARGIN = 100;
 const EXAMPLE_PRICE = 10000;
 
-const dateFormat = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" });
+const dateFormat = new Intl.DateTimeFormat("en-IN", {
+  dateStyle: "medium",
+  timeStyle: "short",
+});
 
 // same math as addMargin in compContoller.js
 const withMargin = (price, margin) => Math.round(price * (1 + margin / 100));
@@ -39,13 +42,19 @@ export function MarginConfigurator() {
     setIsLoading(true);
     setLoadError("");
     try {
-      const result = await api.get("/v1/margin", { params: { sort: "category" }, signal });
+      const result = await api.get("/v1/margin", {
+        params: { sort: "category" },
+        signal,
+      });
       const list = result.data?.data?.data;
-      if (requestId === requestRef.current) setMargins(Array.isArray(list) ? list : []);
+      if (requestId === requestRef.current)
+        setMargins(Array.isArray(list) ? list : []);
     } catch (error) {
-      if (!signal?.aborted && requestId === requestRef.current) setLoadError(getUserFriendlyError(error));
+      if (!signal?.aborted && requestId === requestRef.current)
+        setLoadError(getUserFriendlyError(error));
     } finally {
-      if (!signal?.aborted && requestId === requestRef.current) setIsLoading(false);
+      if (!signal?.aborted && requestId === requestRef.current)
+        setIsLoading(false);
     }
   }, []);
 
@@ -56,22 +65,36 @@ export function MarginConfigurator() {
   }, [loadMargins]);
 
   function replaceMargin(updated) {
-    setMargins((current) => current.map((item) => (item._id === updated._id ? updated : item)));
+    setMargins((current) =>
+      current.map((item) => (item._id === updated._id ? updated : item)),
+    );
   }
 
   return (
     <section className="space-y-4">
       <div>
-        <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">Margins</h2>
+        <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
+          Margins
+        </h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Added to the store price when a price updates from its links.
+          Added to the quote price when a price updates from its links.
         </p>
       </div>
 
       {loadError ? (
-        <div role="alert" className="flex flex-col items-start gap-3 rounded-xl border bg-card p-5">
+        <div
+          role="alert"
+          className="flex flex-col items-start gap-3 rounded-xl border bg-card p-5"
+        >
           <p className="text-sm text-destructive">{loadError}</p>
-          <Button type="button" variant="outline" size="sm" onClick={() => loadMargins()}>Retry</Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => loadMargins()}
+          >
+            Retry
+          </Button>
         </div>
       ) : isLoading && margins.length === 0 ? (
         <div className="flex items-center gap-2 rounded-xl border bg-card p-5 text-sm text-muted-foreground">
@@ -84,20 +107,36 @@ export function MarginConfigurator() {
             <table className="border-collapse text-sm">
               <thead className="bg-muted/40">
                 <tr className="border-b">
-                  <th className="h-10 whitespace-nowrap px-5 text-left text-xs font-medium text-muted-foreground">Category</th>
-                  <th className="h-10 whitespace-nowrap px-5 text-right text-xs font-medium text-muted-foreground">Margin</th>
-                  <th className="h-10 whitespace-nowrap px-5 text-right text-xs font-medium text-muted-foreground">Updated</th>
+                  <th className="h-10 whitespace-nowrap px-5 text-left text-xs font-medium text-muted-foreground">
+                    Category
+                  </th>
+                  <th className="h-10 whitespace-nowrap px-5 text-right text-xs font-medium text-muted-foreground">
+                    Margin
+                  </th>
+                  <th className="h-10 whitespace-nowrap px-5 text-right text-xs font-medium text-muted-foreground">
+                    Updated
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {margins.length === 0 ? (
                   <tr>
-                    <td colSpan={3} className="h-28 px-4 text-center text-sm text-muted-foreground">
-                      No margins are saved yet. Run the margin seed script on the server first.
+                    <td
+                      colSpan={3}
+                      className="h-28 px-4 text-center text-sm text-muted-foreground"
+                    >
+                      No margins are saved yet. Run the margin seed script on
+                      the server first.
                     </td>
                   </tr>
                 ) : (
-                  margins.map((item) => <MarginRow key={item._id} item={item} onSaved={replaceMargin} />)
+                  margins.map((item) => (
+                    <MarginRow
+                      key={item._id}
+                      item={item}
+                      onSaved={replaceMargin}
+                    />
+                  ))
                 )}
               </tbody>
             </table>
@@ -107,7 +146,8 @@ export function MarginConfigurator() {
 
       {!loadError && margins.length > 0 && (
         <p className="max-w-2xl text-[0.9rem] text-muted-foreground">
-          <span className="font-medium text-foreground">Note:</span> A margin change applies to each product the next time its price is updated.
+          <span className="font-medium text-foreground">Note:</span> A margin
+          change applies to each product the next time its price is updated.
         </p>
       )}
     </section>
@@ -131,7 +171,9 @@ function MarginRow({ item, onSaved }) {
     setDraft({ savedKey, value: savedKey });
     setError("");
   }
-  const preview = marginError(value) ? null : withMargin(EXAMPLE_PRICE, Number(value));
+  const preview = marginError(value)
+    ? null
+    : withMargin(EXAMPLE_PRICE, Number(value));
 
   async function saveMargin() {
     if (isSaving) return;
@@ -148,7 +190,9 @@ function MarginRow({ item, onSaved }) {
     setError("");
     setIsSaving(true);
     try {
-      const result = await api.patch(`/v1/margin/${item._id}`, { margin: Number(value) });
+      const result = await api.patch(`/v1/margin/${item._id}`, {
+        margin: Number(value),
+      });
       const updated = result.data?.data?.data;
       if (updated) onSaved(updated);
       setJustSaved(true);
@@ -171,7 +215,10 @@ function MarginRow({ item, onSaved }) {
         <div className="flex flex-col items-end gap-1">
           <div className="flex items-center gap-1.5">
             {justSaved && !isChanged && !isSaving && (
-              <Check className="size-3.5 text-emerald-600 dark:text-emerald-400" aria-label="Saved" />
+              <Check
+                className="size-3.5 text-emerald-600 dark:text-emerald-400"
+                aria-label="Saved"
+              />
             )}
             <div className="relative">
               {/* text, not number: scrolling over a number field changes its value */}
@@ -198,7 +245,9 @@ function MarginRow({ item, onSaved }) {
                 aria-busy={isSaving}
                 disabled={isSaving}
                 className={`h-8 w-20 pl-2 pr-5 text-right tabular-nums ${
-                  isChanged ? "border-amber-500 focus-visible:border-amber-500 focus-visible:ring-amber-500/30" : ""
+                  isChanged
+                    ? "border-amber-500 focus-visible:border-amber-500 focus-visible:ring-amber-500/30"
+                    : ""
                 }`}
               />
               <span
@@ -233,7 +282,14 @@ function MarginRow({ item, onSaved }) {
               </button>
             </div>
           )}
-          {error && <p role="alert" className="max-w-48 whitespace-normal text-right text-xs text-destructive">{error}</p>}
+          {error && (
+            <p
+              role="alert"
+              className="max-w-48 whitespace-normal text-right text-xs text-destructive"
+            >
+              {error}
+            </p>
+          )}
         </div>
       </td>
       <td className="whitespace-nowrap px-5 py-2.5 text-right align-middle text-muted-foreground">
