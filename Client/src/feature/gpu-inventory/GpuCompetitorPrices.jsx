@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { ChevronDown, ChevronUp } from "lucide-react";
+
 import { RequestLinkDialog } from "@/components/discrepancy/RequestLinkDialog";
 import { AddLinkInline } from "./AddLinkInline";
 import { PRICE_SOURCES } from "./priceSources";
@@ -41,10 +44,18 @@ function getCompetitorPrices(gpu) {
   });
 }
 
+// Lowest in-stock price first; out of stock / no price go after them.
+function byLowestPrice(a, b) {
+  const rank = (p) => (p.salePrice != null && p.inStock !== false ? 0 : 1);
+  return rank(a) - rank(b) || (a.salePrice ?? Infinity) - (b.salePrice ?? Infinity);
+}
+
 // Each store the product has no link for gets an "Add link" row:
 // canRequestLink (users) sends a request to the admin, onAddLink (admin) adds it right away.
-export function GpuCompetitorPrices({ gpu, canRequestLink = false, onAddLink }) {
-  const prices = getCompetitorPrices(gpu);
+// Only the first `limit` rows show (cheapest first); the rest open with "+N more".
+export function GpuCompetitorPrices({ gpu, canRequestLink = false, onAddLink, limit = 2 }) {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const prices = getCompetitorPrices(gpu).sort(byLowestPrice);
   const missing = canRequestLink || onAddLink
     ? PRICE_SOURCES.filter(
         (source) =>
@@ -56,9 +67,17 @@ export function GpuCompetitorPrices({ gpu, canRequestLink = false, onAddLink }) 
     return <span className="text-xs text-muted-foreground">No Link</span>;
   }
 
+  // Admin (onAddLink): price rows, then one "Add link" row per missing store.
+  // User: price rows only, plus one "Add link" button at the end.
+  const storeRows = onAddLink ? missing : [];
+  const hiddenCount = Math.max(0, prices.length + storeRows.length - limit);
+  const visible = isExpanded ? Infinity : limit;
+  const shownPrices = prices.slice(0, visible);
+  const shownMissing = storeRows.slice(0, Math.max(0, visible - prices.length));
+
   return (
     <ul className="flex flex-col gap-1 text-sm">
-      {prices.map(({ source, label, link, inStock, salePrice }) => (
+      {shownPrices.map(({ source, label, link, inStock, salePrice }) => (
         <li
           key={label}
           className="grid grid-cols-[3.5rem_5.5rem] items-center gap-x-1 whitespace-nowrap"
@@ -83,20 +102,41 @@ export function GpuCompetitorPrices({ gpu, canRequestLink = false, onAddLink }) 
           )}
         </li>
       ))}
-      {missing.map((source) => (
+      {shownMissing.map((source) => (
         <li key={source.siteName}>
-          {onAddLink ? (
-            <AddLinkInline
-              store={source}
-              missing={missing}
-              productName={gpu.name}
-              onAdd={onAddLink}
-            />
-          ) : (
-            <RequestLinkDialog product={gpu} store={source} />
-          )}
+          <AddLinkInline
+            store={source}
+            missing={missing}
+            productName={gpu.name}
+            onAdd={onAddLink}
+          />
         </li>
       ))}
+      {(hiddenCount > 0 || (!onAddLink && missing.length > 0)) && (
+        <li className="flex items-center gap-2">
+          {hiddenCount > 0 && (
+            <button
+              type="button"
+              onClick={() => setIsExpanded((open) => !open)}
+              aria-expanded={isExpanded}
+              className="-mx-1 inline-flex items-center gap-0.5 rounded px-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+            >
+              {isExpanded ? (
+                <>
+                  <ChevronUp className="size-3.5" aria-hidden="true" />
+                  Show less
+                </>
+              ) : (
+                <>
+                  <ChevronDown className="size-3.5" aria-hidden="true" />
+                  {hiddenCount} more
+                </>
+              )}
+            </button>
+          )}
+          {!onAddLink && missing.length > 0 && <RequestLinkDialog product={gpu} />}
+        </li>
+      )}
     </ul>
   );
 }

@@ -56,6 +56,8 @@ function getErrorDetails(error) {
     serverError.message,
     data.message,
     data.detail,
+    // plain-text replies, e.g. the server's rate limiter
+    typeof error?.response?.data === "string" ? error.response.data : "",
     error?.message,
     typeof error === "string" ? error : "",
   ].find((value) => typeof value === "string" && value.length > 0) ?? "";
@@ -110,13 +112,13 @@ const errorRules = [
   {
     matches: ({ code, message }) =>
       code === USER_ERROR_CODES.unsupportedPriceSource ||
-      /provide either mdcomputer or vishalperipherals link/i.test(message),
+      /please provide either .* link/i.test(message),
     message:
-      "Price links must be MD or Vishal product links. Fix or clear the highlighted link.",
+      "Price links must be MD, Vishal, Amazon or Computech product links. Fix or clear the highlighted link.",
   },
   {
     matches: ({ code }) => code === USER_ERROR_CODES.duplicatePriceSource,
-    message: "Add only one MD link and one Vishal link.",
+    message: "Add only one link per store.",
   },
 
   // DigiBuggy (the admin site products are synced to)
@@ -160,7 +162,7 @@ const errorRules = [
   {
     matches: ({ message }) => /no url present|no link provided/i.test(message),
     message:
-      "This product has no saved store link. Open Edit and add an MD or Vishal link under Price links.",
+      "This product has no saved store link. Open Edit and add a store link under Price links.",
   },
   {
     matches: ({ message }) => /out of stock or no valid links found/i.test(message),
@@ -175,8 +177,22 @@ const errorRules = [
     },
   },
   {
-    matches: ({ message }) => /request to .* returned http 429/i.test(message),
-    message: "The store is rate-limiting us (too many requests). Wait a few minutes, then update again.",
+    // scraper: "vishalperipherals.com is rate-limiting us (HTTP 429); try again in 60s"
+    matches: ({ message }) =>
+      /is rate-limiting us|request to .* returned http 429/i.test(message),
+    message: ({ message }) => {
+      const store = /^(\S+) is rate-limiting us/i.exec(message)?.[1] ?? "The store";
+      const seconds = /try again in (\d+)s/i.exec(message)?.[1];
+      return `${store} is getting too many requests from our server. ` +
+        (seconds
+          ? `Wait about ${seconds} second${seconds === "1" ? "" : "s"}, then update again.`
+          : "Wait a few minutes, then update again.");
+    },
+  },
+  {
+    // our own server's limit (express-rate-limit)
+    matches: ({ message }) => /too many request from this ip/i.test(message),
+    message: "Too many requests to the inventory server. Wait a while (up to an hour), then try again.",
   },
   {
     matches: ({ message }) => /request to .* returned http 40[34]/i.test(message),
@@ -188,7 +204,7 @@ const errorRules = [
   },
   {
     matches: ({ message }) => /no scraper available for site/i.test(message),
-    message: "That store isn't supported for price updates. Use an MD or Vishal link.",
+    message: "That store isn't supported for price updates. Use an MD, Vishal, Amazon or Computech link.",
   },
 
   // Database
@@ -378,8 +394,8 @@ function mapServerFieldErrors(details) {
     if (FIELD_LABELS[field]) fieldErrors[field] = `Fill in ${getFieldLabel(field)}.`;
   }
 
-  if (/provide either mdcomputer or vishalperipherals link|urls must be a list/i.test(message)) {
-    fieldErrors.links = "Only MD or Vishal product links are supported.";
+  if (/please provide either .* link|urls must be a list/i.test(message)) {
+    fieldErrors.links = "Only MD, Vishal, Amazon or Computech product links are supported.";
   }
 
   // Mongoose ValidationError with per-path details (development mode)

@@ -3,7 +3,7 @@ import { Check, X } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
 import { getUserFriendlyError } from "@/lib/user-friendly-errors";
-import { detectPriceSource } from "./priceSources";
+import { PRICE_SOURCE_NAMES, detectPriceSource } from "./priceSources";
 import { MissingStoreBadge } from "./StoreBadge";
 
 // Admin: "+ MD" row that opens a small field to add the missing store's link right away.
@@ -26,7 +26,7 @@ export function AddLinkInline({ store, missing, productName, onAdd }) {
     const value = link.trim();
     const source = detectPriceSource(value);
     if (!value) return setError("Paste a product link.");
-    if (!source) return setError("Not an MD or Vishal product link.");
+    if (!source) return setError(`Not an ${PRICE_SOURCE_NAMES} product link.`);
     if (!missing.some((item) => item.siteName === source.siteName)) {
       return setError(`This product already has a link from ${source.label}.`);
     }

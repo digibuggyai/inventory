@@ -17,6 +17,28 @@ import {
 import api from "../../services/api";
 import { getUserFriendlyError } from "../../lib/user-friendly-errors";
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const PAUSE_BETWEEN_MS = 1500; // gap between products, so stores aren't hit back to back
+const MAX_WAIT_SECONDS = 180; // never wait longer than this for one store
+
+// "vishalperipherals.com is rate-limiting us (HTTP 429); try again in 60s"
+// -> { store: "vishalperipherals.com", seconds: 60 }, anything else -> null
+function readRateLimit(message) {
+  if (typeof message !== "string" || !/rate-limiting us|http 429/i.test(message)) return null;
+  const seconds = Number(/try again in (\d+)s/i.exec(message)?.[1]) || 60;
+  const store = /^(\S+) is rate-limiting us/i.exec(message)?.[1] ?? "A store";
+  return { store, seconds: Math.min(seconds, MAX_WAIT_SECONDS) };
+}
+
+// Longest wait asked for by any store this product skipped (server's `skipped` list, if sent)
+function waitFromSkipped(skipped) {
+  if (!Array.isArray(skipped)) return null;
+  return skipped
+    .map((item) => readRateLimit(item?.message))
+    .filter(Boolean)
+    .sort((a, b) => b.seconds - a.seconds)[0] ?? null;
+}
+
 export function GpuPriceUpdater({
   gpus = [],
   products = gpus,
@@ -34,12 +56,36 @@ export function GpuPriceUpdater({
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [results, setResults] = useState([]);
   const [progress, setProgress] = useState({ completed: 0, total: 0 });
+  const [waitNotice, setWaitNotice] = useState(""); // "vishalperipherals.com asked us to wait: 42s"
   const progressProductLabel =
     progress.total === 1 ? productLabel : `${categoryLabel} products`;
   const progressPercent =
     progress.total === 0
       ? 0
       : Math.round((progress.completed / progress.total) * 100);
+
+  // Count down while a store asks us to slow down
+  async function waitFor({ store, seconds }) {
+    for (let left = seconds; left > 0; left -= 1) {
+      setWaitNotice(`${store} asked us to slow down. Continuing in ${left}s…`);
+      await sleep(1000);
+    }
+    setWaitNotice("");
+  }
+
+  // One product; if the store rate-limits the whole request, wait as asked and retry once
+  async function updateOne(product) {
+    try {
+      return await api.patch(`/v1/comp/${product._id}/priceupdate`);
+    } catch (error) {
+      const limit = error.response?.status === 429
+        ? readRateLimit(error.response?.data?.message)
+        : null;
+      if (!limit) throw error;
+      await waitFor(limit);
+      return api.patch(`/v1/comp/${product._id}/priceupdate`);
+    }
+  }
 
   async function handleUpdatePrices() {
     if (isUpdating || activeProducts.length === 0) return;
@@ -58,12 +104,13 @@ export function GpuPriceUpdater({
         const product = activeProducts[index];
 
         try {
-          const response = await api.patch(
-            `/v1/comp/${product._id}/priceupdate`,
-          );
+          const response = await updateOne(product);
 
           if (response.data?.status === "success") {
             successfulIds.add(product._id);
+            // a store was skipped for rate-limiting: wait before the next product asks it again
+            const skippedWait = waitFromSkipped(response.data?.skipped);
+            if (skippedWait && index < activeProducts.length - 1) await waitFor(skippedWait);
           } else {
             const serverMessage =
               response.data?.message ?? response.data?.error ?? response.data?.data;
@@ -73,7 +120,7 @@ export function GpuPriceUpdater({
               detail:
                 typeof serverMessage === "string" && serverMessage
                   ? getUserFriendlyError(serverMessage)
-                  : `The server answered but didn't confirm a price update for this ${productLabel}. Run the update again; if it keeps failing, check its MD/Vishal links in Edit (✏️).`,
+                  : `The server answered but didn't confirm a price update for this ${productLabel}. Run the update again; if it keeps failing, check its store links in Edit (✏️).`,
             });
             setResults([...failures]);
           }
@@ -87,6 +134,7 @@ export function GpuPriceUpdater({
         }
 
         setProgress({ completed: index + 1, total: activeProducts.length });
+        if (index < activeProducts.length - 1) await sleep(PAUSE_BETWEEN_MS);
       }
 
       let latestResponse;
@@ -129,6 +177,7 @@ export function GpuPriceUpdater({
 
       onPriceUpdateComplete?.(statuses);
     } finally {
+      setWaitNotice("");
       setIsRefreshing(false);
       setIsUpdating(false);
     }
@@ -166,7 +215,9 @@ export function GpuPriceUpdater({
               {isUpdating
                 ? isRefreshing
                   ? "Price checks are complete. Refreshing the inventory..."
-                  : `Checking ${categoryLabel} prices: ${progress.completed} of ${progress.total} completed.`
+                  : waitNotice
+                    ? waitNotice
+                    : `Checking ${categoryLabel} prices: ${progress.completed} of ${progress.total} completed.`
                 : results.length > 0
                   ? `${results.length} ${results.length === 1 ? `${productLabel} was` : `${categoryLabel} products were`} not updated.`
                   : `All active ${categoryLabel} prices were checked successfully.`}

@@ -244,7 +244,7 @@ function GpuReviewCard({
 
         <aside className="min-w-0 rounded-lg bg-muted/30 p-3">
           <h4 className="mb-2 text-sm font-semibold">Competitor prices</h4>
-          <GpuCompetitorPrices gpu={product} onAddLink={addLink} />
+          <GpuCompetitorPrices gpu={product} onAddLink={addLink} limit={Infinity} />
         </aside>
       </div>
     </article>

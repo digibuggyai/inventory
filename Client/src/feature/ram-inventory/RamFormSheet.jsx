@@ -395,7 +395,7 @@ export function RamFormSheet({ mode = "create", ram, onSubmit }) {
               <section>
                 <div className="mb-3 flex items-baseline justify-between gap-3">
                   <h3 className="text-sm font-semibold">Price links</h3>
-                  <p className="text-xs text-muted-foreground">Optional · MD Computers or Vishal Peripherals</p>
+                  <p className="text-xs text-muted-foreground">Optional · MD, Vishal, Amazon or Computech</p>
                 </div>
                 <UrlReferenceFields
                   links={links}

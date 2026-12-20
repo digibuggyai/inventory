@@ -4,11 +4,15 @@ const HttpClient = require("./HttpClient");
 const ScraperRegistry = require("./ScraperRegistry");
 const MdComputersScraper = require("./MdComputersScraper");
 const VishalScraper = require("./VishalScraper");
+const AmazonScraper = require("./AmazonScraper");
+const ComputechScraper = require("./ComputerTechScraper");
 
-const http = new HttpClient({ browser: "chrome", timeout: 10_000 });
+const http = new HttpClient({ browser: "firefox", timeout: 10_000 });
 
 const registry = new ScraperRegistry()
   .register("mdcomputers", new MdComputersScraper(http))
-  .register("vishalperipherals", new VishalScraper(http));
+  .register("vishalperipherals", new VishalScraper(http))
+  .register("amazon", new AmazonScraper(http))
+  .register("computech", new ComputechScraper(http));
 
 module.exports = registry;

@@ -12,7 +12,7 @@ import {
   STATUS_STYLES,
   formatDiscrepancyValue,
 } from "@/lib/discrepancy";
-import { detectPriceSource } from "@/feature/gpu-inventory/priceSources";
+import { PRICE_SOURCE_NAMES, detectPriceSource } from "@/feature/gpu-inventory/priceSources";
 import { getUserFriendlyError } from "@/lib/user-friendly-errors";
 import api from "@/services/api";
 
@@ -54,7 +54,7 @@ function buildFix(item, product, value) {
 
   if (item.field === "add_url") {
     const store = detectPriceSource(value);
-    if (!store) throw new Error("Not an MD or Vishal product link.");
+    if (!store) throw new Error(`Not an ${PRICE_SOURCE_NAMES} product link.`);
     const saved = product.urls ?? [];
     if (saved.some((url) => url.siteName === store.siteName)) {
       throw new Error(`This product already has a link from ${store.label}. Change it from the product's edit form, or reject this request.`);

@@ -1,11 +1,11 @@
 import { useId, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
-import { CircleAlert, CircleCheck, LoaderCircle, X } from "lucide-react";
+import { CircleAlert, CircleCheck, LoaderCircle, Plus, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { PRICE_SOURCES, detectPriceSource } from "@/feature/gpu-inventory/priceSources";
+import { PRICE_SOURCES, PRICE_SOURCE_NAMES, detectPriceSource } from "@/feature/gpu-inventory/priceSources";
 import { MissingStoreBadge, StoreBadge } from "@/feature/gpu-inventory/StoreBadge";
 import { getUserFriendlyError } from "@/lib/user-friendly-errors";
 import api from "@/services/api";
@@ -17,7 +17,8 @@ function missingStores(product) {
 }
 
 // User asks the admin to add a missing store's link to a product (an "add_url" report).
-// The trigger is a placeholder row for `store`, lined up with the product's price rows.
+// With `store`: the trigger is a placeholder row for that store, lined up with the price rows.
+// Without `store`: one "Add link" button that accepts a link from any missing store.
 export function RequestLinkDialog({ product, store }) {
   const id = useId();
   const [isOpen, setIsOpen] = useState(false);
@@ -46,7 +47,7 @@ export function RequestLinkDialog({ product, store }) {
   function checkLink(value) {
     if (!value.trim()) return "Paste a product link.";
     const store = detectPriceSource(value);
-    if (!store) return "Not an MD or Vishal product link.";
+    if (!store) return `Not an ${PRICE_SOURCE_NAMES} product link.`;
     if (!missing.some((item) => item.siteName === store.siteName)) {
       return `This product already has a link from ${store.label}.`;
     }
@@ -76,32 +77,51 @@ export function RequestLinkDialog({ product, store }) {
     }
   }
 
-  if (!missing.some((item) => item.siteName === store.siteName)) return null;
+  if (store ? !missing.some((item) => item.siteName === store.siteName) : missing.length === 0) {
+    return null;
+  }
+  const storeName = store?.label ?? "store";
 
   return (
     <Dialog.Root open={isOpen} onOpenChange={handleOpenChange}>
-      <Dialog.Trigger
-        render={(
-          <button
-            type="button"
-            aria-label={`Request a ${store.label} link for ${product.name}`}
-            title={`Ask an admin to add a ${store.label} link`}
-            className="group -mx-1 grid grid-cols-[3.5rem_5.5rem] items-center gap-x-1 rounded px-1 text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-          />
-        )}
-      >
-        <MissingStoreBadge source={store} />
-        <span className="text-right text-xs font-medium text-muted-foreground group-hover:text-foreground">
+      {store ? (
+        <Dialog.Trigger
+          render={(
+            <button
+              type="button"
+              aria-label={`Request a ${store.label} link for ${product.name}`}
+              title={`Ask an admin to add a ${store.label} link`}
+              className="group -mx-1 grid grid-cols-[3.5rem_5.5rem] items-center gap-x-1 rounded px-1 text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+            />
+          )}
+        >
+          <MissingStoreBadge source={store} />
+          <span className="text-right text-xs font-medium text-muted-foreground group-hover:text-foreground">
+            Add link
+          </span>
+        </Dialog.Trigger>
+      ) : (
+        <Dialog.Trigger
+          render={(
+            <button
+              type="button"
+              aria-label={`Request a store link for ${product.name}`}
+              title={`Ask an admin to add a ${missing.map((item) => item.label).join(", ")} link`}
+              className="-mx-1 inline-flex items-center gap-0.5 rounded px-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+            />
+          )}
+        >
+          <Plus className="size-3.5" aria-hidden="true" />
           Add link
-        </span>
-      </Dialog.Trigger>
+        </Dialog.Trigger>
+      )}
 
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/20 backdrop-blur-[2px]" />
         <Dialog.Popup className="fixed left-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-xl outline-none">
           <header className="flex items-start justify-between gap-4 border-b px-4 py-4 sm:px-6">
             <div className="min-w-0">
-              <Dialog.Title className="text-lg font-semibold">Add a {store.label} link</Dialog.Title>
+              <Dialog.Title className="text-lg font-semibold">Add a {storeName} link</Dialog.Title>
               <Dialog.Description className="mt-0.5 truncate text-sm text-muted-foreground">
                 {product.name}
               </Dialog.Description>
@@ -124,7 +144,7 @@ export function RequestLinkDialog({ product, store }) {
             <form onSubmit={handleSubmit} noValidate className="flex min-h-0 flex-1 flex-col">
               <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-5 sm:px-6">
                 <p className="text-sm text-muted-foreground">
-                  Paste this product’s page from {store.label}. An admin checks it before it’s added.
+                  Paste this product’s page from {store?.label ?? missing.map((item) => item.label).join(", ").replace(/, ([^,]*)$/, " or $1")}. An admin checks it before it’s added.
                 </p>
 
                 <Field data-invalid={linkError ? "true" : undefined}>
@@ -139,7 +159,7 @@ export function RequestLinkDialog({ product, store }) {
                     autoComplete="off"
                     required
                     value={link}
-                    placeholder={`Paste ${store.label} link`}
+                    placeholder={store ? `Paste ${store.label} link` : "Paste a product link"}
                     disabled={isSubmitting}
                     onChange={(event) => {
                       setLink(event.target.value);

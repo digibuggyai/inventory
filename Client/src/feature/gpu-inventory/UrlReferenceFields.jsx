@@ -3,10 +3,10 @@ import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { detectPriceSource } from "./priceSources";
+import { PRICE_SOURCE_NAMES, detectPriceSource } from "./priceSources";
 import { StoreBadge } from "./StoreBadge";
 
-// Two optional product links (MD and/or Vishal). The section heading lives in the form.
+// One optional product link per store (see PRICE_SOURCES). The section heading lives in the form.
 export function UrlReferenceFields({
   links,
   idPrefix,
@@ -35,7 +35,7 @@ export function UrlReferenceFields({
         const problem =
           errors[index] ??
           (isUnsupported
-            ? "Not an MD or Vishal product link."
+            ? `Not an ${PRICE_SOURCE_NAMES} product link.`
             : isDuplicate
               ? `${source.label} link already added.`
               : "");
@@ -52,7 +52,7 @@ export function UrlReferenceFields({
                 type="url"
                 value={link}
                 onChange={(event) => onChange(index, event.target.value)}
-                placeholder="Paste MD or Vishal link"
+                placeholder="Paste a product link"
                 disabled={disabled}
                 aria-invalid={problem ? true : undefined}
                 aria-describedby={problem ? hintId : undefined}

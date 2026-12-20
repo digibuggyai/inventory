@@ -84,7 +84,7 @@ export function validateStorageForm(values, links, brands) {
     if (!link.trim()) return;
     const source = detectPriceSource(link);
     if (!source) {
-      errors[`link_${index}`] = "Enter an MD Computers or Vishal Peripherals product link.";
+      errors[`link_${index}`] = "Enter an MD, Vishal, Amazon or Computech product link.";
     } else if (seenSources.has(source.siteName)) {
       errors[`link_${index}`] = `Only one ${source.label} link can be added.`;
     } else {

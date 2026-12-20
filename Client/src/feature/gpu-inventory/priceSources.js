@@ -14,7 +14,28 @@ export const PRICE_SOURCES = [
     color: "#311D72", // Vishal Peripherals indigo
     pattern: /^https?:\/\/(www\.)?vishalperipherals\.com(\/|$)/i,
   },
+  {
+    siteName: "amazon",
+    label: "Amazon",
+    color: "#C45500", // Amazon dark orange (white text stays readable)
+    // must include the 10-character product ID after /dp/ or /gp/product/
+    pattern: /^https?:\/\/(www\.)?amazon\.in\/(.*\/)?(dp|gp\/product)\/[A-Z0-9]{10}/i,
+  },
+  {
+    siteName: "computech",
+    label: "Computech",
+    badge: "CTech", // "Computech" is too wide for the price column badge
+    color: "#1A1A1A", // Computech logo black
+    accent: "#F32122", // red strip at the end, like the red "E" in their logo
+    // product pages only, not category pages
+    pattern: /^https?:\/\/(www\.)?computechstore\.in\/product\/[^/?#]+/i,
+  },
 ];
+
+// "MD, Vishal, Amazon or Computech", for messages
+export const PRICE_SOURCE_NAMES = PRICE_SOURCES.map((source) => source.label)
+  .join(", ")
+  .replace(/, ([^,]*)$/, " or $1");
 
 export const LINK_SLOTS = PRICE_SOURCES.length; // one input per store
 

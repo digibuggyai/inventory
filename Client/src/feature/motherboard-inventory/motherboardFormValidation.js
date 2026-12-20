@@ -48,7 +48,7 @@ export function validateMotherboardForm(values, links, brands, sockets, ramTypes
   links.forEach((link, index) => {
     if (!link.trim()) return;
     const source = detectPriceSource(link);
-    if (!source) errors[`link_${index}`] = "Enter an MD Computers or Vishal Peripherals product link.";
+    if (!source) errors[`link_${index}`] = "Enter an MD, Vishal, Amazon or Computech product link.";
     else if (seenSources.has(source.siteName)) errors[`link_${index}`] = `Only one ${source.label} link can be added.`;
     else seenSources.add(source.siteName);
   });

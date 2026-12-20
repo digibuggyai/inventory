@@ -18,6 +18,19 @@ const STORES = [
       return cleanLink.endsWith(".js") ? cleanLink : `${cleanLink}.js`;
     },
   },
+  {
+    siteName: "amazon",
+    pattern:
+      /^https?:\/\/(www\.)?amazon\.in\/(.*\/)?(dp|gp\/product)\/[A-Z0-9]{10}/i,
+    toStoredLink: (link) =>
+      link.match(/^.*?\/(dp|gp\/product)\/[A-Z0-9]{10}/i)[0],
+  },
+  {
+    siteName: "computech",
+    // only product pages, not category pages
+    pattern: /^https?:\/\/(www\.)?computechstore\.in\/product\/[^/?#]+/i,
+    toStoredLink: (link) => link.split(/[?#]/)[0],
+  },
 ];
 
 // Turns `req.body.urls` (a list of product links) into
@@ -51,7 +64,7 @@ exports.linkAcceptor = catchAsync(async (req, res, next) => {
     if (!store) {
       return next(
         new AppError(
-          "Please Provide Either Mdcomputer or Vishalperipherals link",
+          "Please Provide Either Mdcomputer , Vishalperipherals , Amazon or Computechstore link",
           400,
         ),
       );

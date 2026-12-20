@@ -50,13 +50,23 @@ exports.updatePrice = catchAsync(async (req, res, next) => {
     const siteName = url.get("siteName");
     const link = url.get("link");
     const scraper = new PriceScraper(siteName, link);
-    const scraped = await scraper.scrape();
+    let scraped;
+    try {
+      scraped = await new PriceScraper(siteName, link).scrape();
+    } catch (err) {
+      console.error(`${siteName} skipped for ${comp.name}:`, err.message);
+      continue; // keep MD / Amazon / Computech prices
+    }
     url.scraped = scraped; // this will add the scraped in the comp.urls
     sitePriceMap.set(siteName, scraped);
   }
-
-  // Priority: MD Computers > Vishal Peripherals
-  const selectedPrice = ["mdcomputers", "vishalperipherals"]
+  // Priority: MD Computers > Vishal Peripherals > Amazon > Computech
+  const selectedPrice = [
+    "mdcomputers",
+    "vishalperipherals",
+    "amazon",
+    "computech",
+  ]
     .map((site) => sitePriceMap.get(site))
     .find((price) => price?.inStock);
 
