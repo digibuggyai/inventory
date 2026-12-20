@@ -76,11 +76,11 @@ export function GpuCompetitorPrices({ gpu, canRequestLink = false, onAddLink, li
   const shownMissing = storeRows.slice(0, Math.max(0, visible - prices.length));
 
   return (
-    <ul className="flex flex-col gap-1 text-sm">
+    <ul className={`flex flex-col text-sm ${onAddLink ? "gap-2" : "gap-1.5"}`}>
       {shownPrices.map(({ source, label, link, inStock, salePrice }) => (
         <li
           key={label}
-          className="grid grid-cols-[3.5rem_5.5rem] items-center gap-x-1 whitespace-nowrap"
+          className="grid grid-cols-[4rem_5.5rem] items-center gap-x-1 whitespace-nowrap"
         >
           <StoreBadge source={source} href={link} />
           {inStock === false ? (
