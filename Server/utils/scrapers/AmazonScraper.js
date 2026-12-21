@@ -12,13 +12,14 @@ class AmazonScraper extends SiteScraper {
     const $ = cheerio.load(html);
     // only the main price box: the page has 55 prices, mostly ads and other products
     const box = $("#corePriceDisplay_desktop_feature_div");
-    const stock = $("#availability span").first().text().trim().toLowerCase();
+    const stock =
+      $("#add-to-cart-button").length > 0 || $("#buy-now-button").length > 0;
     return {
       sale_price: toPrice(
         box.find(".priceToPay .a-price-whole").first().text(),
       ),
       mrp_price: toPrice(box.find(".basisPrice .a-offscreen").first().text()),
-      inStock: stock.startsWith("in stock") || /^only \d+ left/.test(stock),
+      inStock: stock,
     };
   }
 }
