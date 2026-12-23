@@ -25,6 +25,7 @@ const CATEGORIES = [
   "motherboard",
   "cooler",
   "cabinet",
+  "monitor",
 ];
 
 class DigiBuggy {
