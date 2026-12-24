@@ -17,6 +17,7 @@ import {
   Gpu,
   HardDrive,
   MemoryStick,
+  Monitor,
   Percent,
   Plug2,
 } from "lucide-react";
@@ -33,6 +34,7 @@ const categories = [
   { id: "psu", label: "PSU", Icon: Plug2 },
   { id: "cooler", label: "Cooler", Icon: Fan },
   { id: "cabinet", label: "Cabinet", Icon: MonitorPc },
+  { id: "monitor", label: "Monitor", Icon: Monitor },
 ];
 
 export function AppSidebar({ activeCategory, onCategoryChange, isAdmin = false }) {

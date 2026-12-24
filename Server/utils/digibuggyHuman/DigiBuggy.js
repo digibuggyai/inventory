@@ -14,6 +14,7 @@ const Processor = require("./components/Processor");
 const MotherBoard = require("./components/MotherBoard");
 const Cooler = require("./components/Cooler");
 const Cabinet = require("./components/Cabinet");
+const Monitor = require("./components/Monitor");
 
 // category names stored in the DB; each one is also a property below
 const CATEGORIES = [
@@ -42,6 +43,8 @@ class DigiBuggy {
   motherboard = new MotherBoard(this.#session);
   cooler = new Cooler(this.#session);
   cabinet = new Cabinet(this.#session);
+  monitor = new Monitor(this.#session);
+
   async doLogin() {
     return await this.#session.connect();
   }

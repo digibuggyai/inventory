@@ -29,6 +29,8 @@ export const FIELD_LABELS = {
   multi_core_score: "Multi-core score",
   memory_size: "Memory size",
   memory_type: "Memory type",
+  screen_size: "Screen size",
+  resolution: "Resolution",
   mrp_price: "MRP",
   sale_price: "Quote price",
   cost_price: "Minimum price",
@@ -431,6 +433,8 @@ function mapServerFieldErrors(details) {
       ["memory_size", /memory size field can't be empty/i],
       ["cardLineUp", /card line\s*up field can't be empty/i],
       ["edition", /edition field can't be empty/i],
+      ["screen_size", /screen_size field can't be empty/i],
+      ["resolution", /resolution field can't be empty/i],
     ];
     for (const [field, pattern] of requiredMessages) {
       if (pattern.test(message)) {

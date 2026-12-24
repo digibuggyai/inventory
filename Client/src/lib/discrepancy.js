@@ -37,6 +37,7 @@ export const CATEGORY_LABELS = {
   psu: "PSU",
   cooler: "Cooler",
   cabinet: "Cabinet",
+  monitor: "Monitor",
 };
 
 const priceFormat = new Intl.NumberFormat("en-IN", {

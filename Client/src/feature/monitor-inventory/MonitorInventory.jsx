@@ -1,0 +1,224 @@
+import { useEffect, useMemo, useState } from "react";
+import {
+  createPaginatedRowModel,
+  createSortedRowModel,
+  columnVisibilityFeature,
+  rowPaginationFeature,
+  rowSortingFeature,
+  sortFn_alphanumeric,
+  sortFn_text,
+  tableFeatures,
+  useTable,
+} from "@tanstack/react-table";
+import Fuse from "fuse.js";
+import { LoaderCircle, Search } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { InventoryFilterPanel } from "@/components/inventory/InventoryFilterPanel";
+import { GpuTable } from "../gpu-inventory/GpuTable";
+import {
+  REVIEW_FILTER_OPTIONS,
+  STORE_FILTER_OPTIONS,
+  WEBSITE_PAGE_FILTER_OPTIONS,
+} from "../../lib/inventory-filter-options";
+import { getMonitorFilterOptions } from "./monitorFilterOptions";
+import { createMonitorColumns } from "./monitorColumns";
+
+const emptyProducts = [];
+const emptyResponse = { length: 0, monitors: emptyProducts };
+const tableFeaturesConfig = tableFeatures({
+  columnVisibilityFeature,
+  rowPaginationFeature,
+  rowSortingFeature,
+  paginatedRowModel: createPaginatedRowModel(),
+  sortedRowModel: createSortedRowModel(),
+  sortFns: { alphanumeric: sortFn_alphanumeric, text: sortFn_text },
+});
+
+function normalizeSearchText(value) {
+  return String(value ?? "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function tokenize(value) {
+  return normalizeSearchText(value).split(/\s+/).filter(Boolean);
+}
+
+function createSearchRecord(monitor) {
+  const brand = typeof monitor.brand === "object" ? monitor.brand?.name : monitor.brand;
+  const tokens = new Set([
+    ...tokenize(monitor.name),
+    ...tokenize(brand),
+    ...tokenize(monitor.screen_size),
+    ...tokenize(monitor.resolution),
+    "monitor", "display", "inch",
+  ]);
+  return { monitor, tokens, searchText: [...tokens].join(" ") };
+}
+
+function isExactSearchToken(token) {
+  return /\d/.test(token) || token.length <= 2;
+}
+
+export function MonitorInventory({
+  response = emptyResponse,
+  filterOptionProducts = emptyProducts,
+  appliedFilters = {},
+  isLoading = false,
+  error = "",
+  priceUpdateStatuses = {},
+  onRetry,
+  onUpdate,
+  onUpdateSource,
+  onDelete,
+  onCreateWebsitePage,
+  onApplyFilters,
+  needReviewCount = 0,
+  onShowReviews,
+  canManage = false,
+}) {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [sorting, setSorting] = useState([]);
+  const [columnVisibility, setColumnVisibility] = useState({});
+  const products = response.monitors ?? emptyProducts;
+  const activeProducts = useMemo(() => products.filter((monitor) => monitor.isactive === true), [products]);
+  const filterOptions = useMemo(
+    () => getMonitorFilterOptions(filterOptionProducts.length ? filterOptionProducts : activeProducts),
+    [filterOptionProducts, activeProducts],
+  );
+  const brandFilterOptions = filterOptions.brand;
+  const filterGroups = useMemo(() => [
+    {
+      title: "Monitor details",
+      fields: [
+        { key: "brand.name", label: "Brand", options: brandFilterOptions },
+        { key: "screen_size", label: "Screen size", options: filterOptions.screenSize },
+        { key: "resolution", label: "Resolution", options: filterOptions.resolution },
+      ],
+    },
+    {
+      title: "Inventory status",
+      fields: [
+        { key: "isWebsitePage", label: "Website page", emptyLabel: "Select page", options: WEBSITE_PAGE_FILTER_OPTIONS },
+        { key: "needReview", label: "Review status", options: REVIEW_FILTER_OPTIONS },
+        { key: "urls.siteName", label: "Store link", options: STORE_FILTER_OPTIONS },
+      ],
+    },
+  ], [filterOptions, brandFilterOptions]);
+  const searchIndex = useMemo(() => {
+    const records = activeProducts.map(createSearchRecord);
+    return {
+      records,
+      fuse: new Fuse(records, {
+        keys: ["searchText"],
+        useTokenSearch: true,
+        tokenMatch: "all",
+        threshold: 0.35,
+      }),
+    };
+  }, [activeProducts]);
+  const queryTokens = useMemo(() => tokenize(searchTerm), [searchTerm]);
+  const query = queryTokens.join(" ");
+  const filteredProducts = useMemo(() => {
+    const matchingRecords = query
+      ? searchIndex.fuse.search(query).map(({ item }) => item).filter((record) =>
+          queryTokens.every((token) => !isExactSearchToken(token) || record.tokens.has(token)),
+        )
+      : searchIndex.records;
+    return matchingRecords.map(({ monitor }) => monitor);
+  }, [query, queryTokens, searchIndex]);
+  const columns = useMemo(() => createMonitorColumns({
+    onUpdate,
+    onUpdateSource,
+    onDelete,
+    onCreateWebsitePage,
+    priceUpdateStatuses,
+    canManage,
+  }), [onUpdate, onUpdateSource, onDelete, onCreateWebsitePage, priceUpdateStatuses, canManage]);
+  const table = useTable({
+    features: tableFeaturesConfig,
+    data: filteredProducts,
+    columns,
+    initialState: { pagination: { pageIndex: 0, pageSize: 100 } },
+    onSortingChange: setSorting,
+    onColumnVisibilityChange: setColumnVisibility,
+    autoResetPageIndex: false,
+    state: { sorting, columnVisibility },
+  });
+
+  useEffect(() => {
+    const pageCount = Math.max(1, table.getPageCount());
+    const currentPageIndex = table.state.pagination.pageIndex;
+    if (currentPageIndex >= pageCount) table.setPageIndex(pageCount - 1);
+  }, [filteredProducts.length, table]);
+
+  const hasActiveFilters = Object.values(appliedFilters).some(Boolean);
+  return (
+    <section className="space-y-4">
+      <div>
+        <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">Monitor inventory</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {hasActiveFilters || searchTerm.trim()
+            ? `${filteredProducts.length} of ${activeProducts.length} ${activeProducts.length === 1 ? "product" : "products"}`
+            : `${activeProducts.length} ${activeProducts.length === 1 ? "product" : "products"}`}
+        </p>
+      </div>
+
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <InventoryFilterPanel
+          productLabel="monitor products"
+          groups={filterGroups}
+          filters={appliedFilters}
+          canManage={canManage}
+          costPriceVisible={columnVisibility.cost_price !== false}
+          onCostPriceVisibilityChange={(visible) => table.getColumn("cost_price")?.toggleVisibility(visible)}
+          reviewCount={needReviewCount}
+          onShowReviews={onShowReviews}
+          onApply={(nextFilters) => {
+            table.setPageIndex(0);
+            onApplyFilters?.(nextFilters);
+          }}
+        />
+        <label className="relative block w-full lg:max-w-xs">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <input
+            type="search"
+            value={searchTerm}
+            onChange={(event) => {
+              setSearchTerm(event.target.value);
+              table.setPageIndex(0);
+            }}
+            placeholder="Search monitors..."
+            aria-label="Search monitors"
+            className="h-8 w-full rounded-full border border-input bg-background pl-9 pr-3 text-sm outline-none transition-shadow placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+          />
+        </label>
+      </div>
+
+      {error ? (
+        <div role="alert" className="flex flex-col items-start gap-3 rounded-xl border bg-card p-5">
+          <p className="text-sm text-destructive">{error}</p>
+          <Button variant="outline" onClick={onRetry}>Try again</Button>
+        </div>
+      ) : isLoading ? (
+        <div role="status" className="flex items-center gap-2 rounded-xl border bg-card p-5 text-sm text-muted-foreground">
+          <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />Loading monitors...
+        </div>
+      ) : (
+        <GpuTable
+          table={table}
+          resultCount={filteredProducts.length}
+          emptyMessage={searchTerm
+            ? `No monitors match “${searchTerm}”.`
+            : hasActiveFilters
+              ? "No monitors match these filters."
+              : "No monitors available."}
+        />
+      )}
+    </section>
+  );
+}

@@ -11,6 +11,7 @@ export function AutocompleteField({
   disabled = false,
   required = true,
   inputMode,
+  showAll = false, // short lists: show every option on focus and match any part of the text
   onChange,
   ...inputProps // e.g. aria-invalid / aria-describedby from the form
 }) {
@@ -20,12 +21,18 @@ export function AutocompleteField({
 
   const matches = useMemo(() => {
     const query = value.trim().toLocaleLowerCase();
+    if (showAll) {
+      const isChosen = options.some((option) => option.toLocaleLowerCase() === query);
+      return !query || isChosen
+        ? options
+        : options.filter((option) => option.toLocaleLowerCase().includes(query));
+    }
     if (!query) return [];
 
     return options.filter((option) =>
       option.toLocaleLowerCase().startsWith(query),
     );
-  }, [options, value]);
+  }, [options, value, showAll]);
 
   function chooseOption(option) {
     onChange(option);
@@ -91,7 +98,10 @@ export function AutocompleteField({
           setActiveIndex(-1);
         }}
         onFocus={() => {
-          if (value.trim()) setIsOpen(true);
+          if (showAll || value.trim()) setIsOpen(true);
+        }}
+        onClick={() => {
+          if (showAll) setIsOpen(true);
         }}
         onBlur={() => window.setTimeout(() => setIsOpen(false), 120)}
         onKeyDown={handleKeyDown}

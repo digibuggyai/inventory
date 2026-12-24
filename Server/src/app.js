@@ -8,6 +8,7 @@ const mongoSanitize = require("express-mongo-sanitize");
 const hpp = require("hpp");
 const compression = require("compression");
 const cors = require("cors");
+const monitorRouter = require("../src/routes/monitorRoutes");
 const marginRoute = require("./routes/marginRoutes");
 const userRouter = require("./routes/userRoutes");
 const isLoginMiddleware = require("./middleware/isLoginMiddleware");
@@ -120,6 +121,7 @@ app.use("/api/v1/processor", processorRouter);
 app.use("/api/v1/motherboard", motherboardRouter);
 app.use("/api/v1/cooler", cpuCoolerRouter);
 app.use("/api/v1/cabinet", cabinetRouter);
+app.use("/api/v1/monitor", monitorRouter);
 
 //if no route is found then only this will gonna run
 app.all("/{*splat}", (req, res, next) => {

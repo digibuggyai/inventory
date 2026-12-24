@@ -36,6 +36,9 @@ const CoolerComponent = lazy(() =>
 const CabinetComponent = lazy(() =>
   import("@/feature/CabinetComponent").then((module) => ({ default: module.CabinetComponent })),
 );
+const MonitorComponent = lazy(() =>
+  import("@/feature/MonitorComponent").then((module) => ({ default: module.MonitorComponent })),
+);
 const MyReports = lazy(() =>
   import("@/feature/discrepancy/MyReports").then((module) => ({ default: module.MyReports })),
 );
@@ -56,6 +59,7 @@ const CATEGORY_IDS = [
   "psu",
   "cooler",
   "cabinet",
+  "monitor",
   "my-reports",
   "reports",
   "margins",
@@ -162,6 +166,7 @@ function App() {
     psu: "PSU",
     cooler: "Cooler",
     cabinet: "Cabinet",
+    monitor: "Monitor",
     "my-reports": "My reports",
     reports: "Reports",
     margins: "Margins",
@@ -175,6 +180,7 @@ function App() {
     psu: PsuComponent,
     cooler: CoolerComponent,
     cabinet: CabinetComponent,
+    monitor: MonitorComponent,
     "my-reports": MyReports,
     reports: AdminReports,
     margins: MarginConfigurator,
