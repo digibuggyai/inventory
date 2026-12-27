@@ -168,19 +168,21 @@ export function CoolerComponent({ canManage = false }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap justify-end gap-2">
-        {canManage && <CoolerFormSheet onSubmit={addCooler} />}
-        {canManage && <GpuPriceUpdater
-          products={filterOptionProducts}
-          categoryLabel="Cooler"
-          responseKey="coolers"
-          onRefresh={loadCoolers}
-          onPriceUpdateComplete={setPriceUpdateStatuses}
-          enableReviewQueue
-          onShowReviews={showReviews}
-        />}
-      </div>
       <CoolerInventory
+        actions={canManage && (
+          <div className="flex flex-wrap gap-2">
+            <CoolerFormSheet onSubmit={addCooler} />
+            <GpuPriceUpdater
+              products={filterOptionProducts}
+              categoryLabel="Cooler"
+              responseKey="coolers"
+              onRefresh={loadCoolers}
+              onPriceUpdateComplete={setPriceUpdateStatuses}
+              enableReviewQueue
+              onShowReviews={showReviews}
+            />
+          </div>
+        )}
         response={response}
         filterOptionProducts={filterOptionProducts}
         appliedFilters={appliedFilters}

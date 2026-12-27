@@ -229,17 +229,19 @@ export function Component({ canManage = false }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap justify-end gap-2">
-        {canManage && <GpuFormSheet onSubmit={addGpu} />}
-        {canManage && <GpuPriceUpdater
-          gpus={filterOptionProducts}
-          onRefresh={loadGpus}
-          onPriceUpdateComplete={setPriceUpdateStatuses}
-          enableReviewQueue
-          onShowReviews={showGpuReviews}
-        />}
-      </div>
       <GpuInventory
+        actions={canManage && (
+          <div className="flex flex-wrap gap-2">
+            <GpuFormSheet onSubmit={addGpu} />
+            <GpuPriceUpdater
+              gpus={filterOptionProducts}
+              onRefresh={loadGpus}
+              onPriceUpdateComplete={setPriceUpdateStatuses}
+              enableReviewQueue
+              onShowReviews={showGpuReviews}
+            />
+          </div>
+        )}
         response={response}
         filterOptionProducts={filterOptionProducts}
         appliedFilters={appliedFilters}

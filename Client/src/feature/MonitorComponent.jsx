@@ -168,19 +168,21 @@ export function MonitorComponent({ canManage = false }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap justify-end gap-2">
-        {canManage && <MonitorFormSheet onSubmit={addMonitor} />}
-        {canManage && <GpuPriceUpdater
-          products={filterOptionProducts}
-          categoryLabel="Monitor"
-          responseKey="monitors"
-          onRefresh={loadMonitors}
-          onPriceUpdateComplete={setPriceUpdateStatuses}
-          enableReviewQueue
-          onShowReviews={showReviews}
-        />}
-      </div>
       <MonitorInventory
+        actions={canManage && (
+          <div className="flex flex-wrap gap-2">
+            <MonitorFormSheet onSubmit={addMonitor} />
+            <GpuPriceUpdater
+              products={filterOptionProducts}
+              categoryLabel="Monitor"
+              responseKey="monitors"
+              onRefresh={loadMonitors}
+              onPriceUpdateComplete={setPriceUpdateStatuses}
+              enableReviewQueue
+              onShowReviews={showReviews}
+            />
+          </div>
+        )}
         response={response}
         filterOptionProducts={filterOptionProducts}
         appliedFilters={appliedFilters}

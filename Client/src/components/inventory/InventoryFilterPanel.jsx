@@ -33,7 +33,14 @@ export function InventoryFilterPanel({
   onCostPriceVisibilityChange,
   reviewCount,
   onShowReviews,
+  // pages with quick filters use the compact toolbar: search on top, one row of dropdowns below
+  search,
+  quickGroups,
+  quickSelected = {},
+  onQuickToggle,
+  onQuickClear,
 }) {
+  const isCompact = Boolean(quickGroups);
   const [isOpen, setIsOpen] = useState(false);
   const [draft, setDraft] = useState(filters);
   const selectedSources = useMemo(() => asList(filters.source), [filters.source]);
@@ -43,16 +50,21 @@ export function InventoryFilterPanel({
     [groups],
   );
   const rootRef = useRef(null);
+  // a field that already has a quick dropdown is not repeated in the Filters panel
+  const quickFieldKeys = useMemo(
+    () => new Set((quickGroups ?? []).map((group) => group.fieldKey)),
+    [quickGroups],
+  );
   const visibleGroups = useMemo(
     () => groups
       .map((group) => ({
         ...group,
         fields: group.fields.filter(
-          (field) => field.key !== BRAND_KEY && (canManage || !ADMIN_ONLY_FILTER_KEYS.has(field.key)),
+          (field) => field.key !== BRAND_KEY && !quickFieldKeys.has(field.key) && (canManage || !ADMIN_ONLY_FILTER_KEYS.has(field.key)),
         ),
       }))
       .filter((group) => group.fields.length > 0),
-    [canManage, groups],
+    [canManage, groups, quickFieldKeys],
   );
   const visibleFilterKeys = useMemo(
     () => new Set(visibleGroups.flatMap((group) => group.fields.map((field) => field.key))),
@@ -136,6 +148,13 @@ export function InventoryFilterPanel({
     setIsOpen(false);
   }
 
+  // Reset only clears the fields inside the panel, Brand and Source keep their values
+  function resetPanel() {
+    setDraft({});
+    onApply(Object.fromEntries(Object.entries(filters).filter(([key]) => !visibleFilterKeys.has(key))));
+    setIsOpen(false);
+  }
+
   function applyFilters() {
     const nextFilters = Object.fromEntries(
       Object.entries(visibleDraft).filter(([, value]) => value !== "" && value != null),
@@ -165,90 +184,144 @@ export function InventoryFilterPanel({
     onApply(nextFilters);
   }
 
+  const filtersButton = (
+    <Button
+      type="button"
+      variant={isOpen ? "secondary" : "outline"}
+      aria-expanded={isOpen}
+      aria-controls="inventory-filter-panel"
+      onClick={() => {
+        if (!isOpen) {
+          setDraft(visibleFilters);
+        }
+        setIsOpen((open) => !open);
+      }}
+      className="rounded-full"
+    >
+      <SlidersHorizontal aria-hidden="true" />
+      Filters
+      {activeCount > 0 && (
+        <span className="ml-0.5 inline-flex min-w-5 items-center justify-center rounded-full bg-primary/10 px-1.5 text-xs font-semibold text-primary">
+          {activeCount}
+        </span>
+      )}
+      <ChevronDown
+        className={`size-3.5 transition-transform ${isOpen ? "rotate-180" : ""}`}
+        aria-hidden="true"
+      />
+    </Button>
+  );
+  const reviewButton = onShowReviews && (
+    <Button
+      type="button"
+      variant="outline"
+      onClick={() => {
+        setIsOpen(false);
+        onShowReviews();
+      }}
+      disabled={reviewCount === 0}
+      className="rounded-full"
+    >
+      <BadgeCheck aria-hidden="true" />
+      Needs review
+      <span className="rounded-full bg-muted px-1.5 text-xs tabular-nums">
+        {reviewCount}
+      </span>
+    </Button>
+  );
+  const sourceDropdown = (
+    <QuickFilterDropdown
+      label="Source"
+      compact={isCompact}
+      allLabel="All sources"
+      pluralLabel="sources"
+      options={SOURCE_FILTER_OPTIONS}
+      selected={selectedSources}
+      onToggle={(value) => toggleQuickFilter("source", value)}
+      onClear={() => clearQuickFilter("source")}
+    />
+  );
+  const brandDropdown = brandOptions.length > 0 && (
+    <QuickFilterDropdown
+      label="Brand"
+      compact={isCompact}
+      allLabel="All brands"
+      pluralLabel="brands"
+      options={brandOptions}
+      selected={selectedBrands}
+      onToggle={(value) => toggleQuickFilter(BRAND_KEY, value)}
+      onClear={() => clearQuickFilter(BRAND_KEY)}
+    />
+  );
+
   return (
     <div
       ref={rootRef}
       className={`relative min-w-0 flex-1 ${isOpen ? "z-50" : ""}`}
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <Button
-          type="button"
-          variant={isOpen ? "secondary" : "outline"}
-          aria-expanded={isOpen}
-          aria-controls="inventory-filter-panel"
-          onClick={() => {
-            if (!isOpen) {
-              setDraft(visibleFilters);
-            }
-            setIsOpen((open) => !open);
-          }}
-          className="rounded-full"
-        >
-          <SlidersHorizontal aria-hidden="true" />
-          Filters
+      {isCompact ? (
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center gap-2">
+            {search}
+            {filtersButton}
+            {reviewButton}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {brandDropdown}
+            {quickGroups.map((group) => {
+              const selected = quickSelected[group.key] ?? [];
+              // options that match nothing right now are hidden, a selected one always stays
+              const options = group.options.filter(
+                (option) => option.count > 0 || selected.includes(option.value),
+              );
+              return (
+                <QuickFilterDropdown
+                  key={group.key}
+                  label={group.label}
+                  compact
+                  options={options}
+                  selected={selected}
+                  onToggle={(value) => onQuickToggle(group.key, value)}
+                  onClear={() => onQuickClear(group.key)}
+                />
+              );
+            })}
+            {sourceDropdown}
+            {(countFilters(filters) > 0 || countFilters(quickSelected) > 0) && (
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => {
+                  onQuickClear();
+                  if (countFilters(filters) > 0) clearFilters();
+                }}
+                className="rounded-full text-muted-foreground"
+              >
+                <X aria-hidden="true" />
+                Clear all
+              </Button>
+            )}
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-center gap-2">
+          {filtersButton}
           {activeCount > 0 && (
-            <span className="ml-0.5 inline-flex min-w-5 items-center justify-center rounded-full bg-primary/10 px-1.5 text-xs font-semibold text-primary">
-              {activeCount}
-            </span>
+            <>
+              <span className="text-sm text-muted-foreground">
+                {activeCount} {activeCount === 1 ? "filter" : "filters"} applied
+              </span>
+              <Button type="button" variant="ghost" size="sm" onClick={clearFilters}>
+                <X aria-hidden="true" />
+                Clear all
+              </Button>
+            </>
           )}
-          <ChevronDown
-            className={`size-3.5 transition-transform ${isOpen ? "rotate-180" : ""}`}
-            aria-hidden="true"
-          />
-        </Button>
-
-        {activeCount > 0 && (
-          <>
-            <span className="text-sm text-muted-foreground">
-              {activeCount} {activeCount === 1 ? "filter" : "filters"} applied
-            </span>
-            <Button type="button" variant="ghost" size="sm" onClick={clearFilters}>
-              <X aria-hidden="true" />
-              Clear all
-            </Button>
-          </>
-        )}
-
-        {onShowReviews && (
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              setIsOpen(false);
-              onShowReviews();
-            }}
-            disabled={reviewCount === 0}
-            className="rounded-full"
-          >
-            <BadgeCheck aria-hidden="true" />
-            Needs review
-            <span className="rounded-full bg-muted px-1.5 text-xs tabular-nums">
-              {reviewCount}
-            </span>
-          </Button>
-        )}
-
-        <QuickFilterDropdown
-          label="Source"
-          allLabel="All sources"
-          pluralLabel="sources"
-          options={SOURCE_FILTER_OPTIONS}
-          selected={selectedSources}
-          onToggle={(value) => toggleQuickFilter("source", value)}
-          onClear={() => clearQuickFilter("source")}
-        />
-        {brandOptions.length > 0 && (
-          <QuickFilterDropdown
-            label="Brand"
-            allLabel="All brands"
-            pluralLabel="brands"
-            options={brandOptions}
-            selected={selectedBrands}
-            onToggle={(value) => toggleQuickFilter(BRAND_KEY, value)}
-            onClear={() => clearQuickFilter(BRAND_KEY)}
-          />
-        )}
-      </div>
+          {reviewButton}
+          {sourceDropdown}
+          {brandDropdown}
+        </div>
+      )}
 
       {activeCount > 0 && !isOpen && (
         <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground" aria-label="Applied filters">
@@ -275,7 +348,7 @@ export function InventoryFilterPanel({
               </p>
             </div>
             {draftCount > 0 && (
-              <Button type="button" variant="ghost" size="sm" onClick={clearFilters}>
+              <Button type="button" variant="ghost" size="sm" onClick={resetPanel}>
                 <X aria-hidden="true" />
                 Reset
               </Button>
@@ -405,8 +478,10 @@ export function InventoryFilterPanel({
 }
 
 // Multi-select dropdown for a quick filter (Source, Brand). Each tick applies straight away.
-function QuickFilterDropdown({ label, allLabel, pluralLabel, options, selected, onToggle, onClear }) {
+// compact: only the label ("Socket") until something is picked, then "AM5 +1"
+function QuickFilterDropdown({ label, allLabel, pluralLabel, options, selected, onToggle, onClear, compact = false }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [alignRight, setAlignRight] = useState(false);
   const rootRef = useRef(null);
 
   useEffect(() => {
@@ -427,12 +502,13 @@ function QuickFilterDropdown({ label, allLabel, pluralLabel, options, selected, 
     };
   }, [isOpen]);
 
-  const summary =
-    selected.length === 0
-      ? allLabel
-      : selected.length === 1
-        ? options.find((option) => option.value === selected[0])?.label ?? selected[0]
-        : `${selected.length} ${pluralLabel}`;
+  const firstLabel = options.find((option) => option.value === selected[0])?.label ?? selected[0];
+  let summary = allLabel;
+  if (compact) {
+    summary = selected.length > 1 ? `${firstLabel} +${selected.length - 1}` : firstLabel;
+  } else if (selected.length > 0) {
+    summary = selected.length === 1 ? firstLabel : `${selected.length} ${pluralLabel}`;
+  }
 
   return (
     <div ref={rootRef} className="relative">
@@ -441,12 +517,18 @@ function QuickFilterDropdown({ label, allLabel, pluralLabel, options, selected, 
         variant={selected.length > 0 ? "secondary" : "outline"}
         aria-haspopup="true"
         aria-expanded={isOpen}
-        aria-label={`Filter by ${label.toLowerCase()}: ${summary}`}
-        onClick={() => setIsOpen((open) => !open)}
+        aria-label={`Filter by ${label.toLowerCase()}: ${summary ?? "all"}`}
+        disabled={options.length === 0}
+        onClick={() => {
+          // the menu is 13rem wide, keep it on the screen on phones
+          const left = rootRef.current?.getBoundingClientRect().left ?? 0;
+          setAlignRight(left + 208 > window.innerWidth - 8);
+          setIsOpen((open) => !open);
+        }}
         className="rounded-full"
       >
-        <span className="text-muted-foreground">{label}:</span>
-        {summary}
+        {!compact && <span className="text-muted-foreground">{label}:</span>}
+        {summary ?? label}
         <ChevronDown
           className={`size-3.5 transition-transform ${isOpen ? "rotate-180" : ""}`}
           aria-hidden="true"
@@ -457,7 +539,7 @@ function QuickFilterDropdown({ label, allLabel, pluralLabel, options, selected, 
         <div
           role="group"
           aria-label={`Filter by ${label.toLowerCase()}`}
-          className="absolute left-0 top-full z-50 mt-2 w-52 rounded-xl border bg-popover p-1 text-popover-foreground shadow-lg"
+          className={`absolute ${alignRight ? "right-0" : "left-0"} top-full z-50 mt-2 w-52 rounded-xl border bg-popover p-1 text-popover-foreground shadow-lg`}
         >
           <div className="max-h-72 overflow-y-auto">
             {options.map((option) => {
@@ -482,6 +564,9 @@ function QuickFilterDropdown({ label, allLabel, pluralLabel, options, selected, 
                     {isSelected && <Check className="size-3" strokeWidth={3} />}
                   </span>
                   {option.label}
+                  {option.count != null && (
+                    <span className="ml-auto text-xs tabular-nums text-muted-foreground">{option.count}</span>
+                  )}
                 </label>
               );
             })}

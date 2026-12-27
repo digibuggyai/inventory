@@ -15,6 +15,7 @@ const marginSchema = new mongoose.Schema(
         "motherboard",
         "cooler",
         "cabinet",
+        "monitor",
       ],
     },
     margin: { type: Number, required: true, min: -99, max: 100 }, // percent

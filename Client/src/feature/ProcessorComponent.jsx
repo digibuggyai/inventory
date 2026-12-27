@@ -168,19 +168,21 @@ export function ProcessorComponent({ canManage = false }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap justify-end gap-2">
-        {canManage && <ProcessorFormSheet onSubmit={addProcessor} />}
-        {canManage && <GpuPriceUpdater
-          products={filterOptionProducts}
-          categoryLabel="Processor"
-          responseKey="processors"
-          onRefresh={loadProcessors}
-          onPriceUpdateComplete={setPriceUpdateStatuses}
-          enableReviewQueue
-          onShowReviews={showReviews}
-        />}
-      </div>
       <ProcessorInventory
+        actions={canManage && (
+          <div className="flex flex-wrap gap-2">
+            <ProcessorFormSheet onSubmit={addProcessor} />
+            <GpuPriceUpdater
+              products={filterOptionProducts}
+              categoryLabel="Processor"
+              responseKey="processors"
+              onRefresh={loadProcessors}
+              onPriceUpdateComplete={setPriceUpdateStatuses}
+              enableReviewQueue
+              onShowReviews={showReviews}
+            />
+          </div>
+        )}
         response={response}
         filterOptionProducts={filterOptionProducts}
         appliedFilters={appliedFilters}

@@ -168,19 +168,21 @@ export function CabinetComponent({ canManage = false }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap justify-end gap-2">
-        {canManage && <CabinetFormSheet onSubmit={addCabinet} />}
-        {canManage && <GpuPriceUpdater
-          products={filterOptionProducts}
-          categoryLabel="Cabinet"
-          responseKey="cabinets"
-          onRefresh={loadCabinets}
-          onPriceUpdateComplete={setPriceUpdateStatuses}
-          enableReviewQueue
-          onShowReviews={showReviews}
-        />}
-      </div>
       <CabinetInventory
+        actions={canManage && (
+          <div className="flex flex-wrap gap-2">
+            <CabinetFormSheet onSubmit={addCabinet} />
+            <GpuPriceUpdater
+              products={filterOptionProducts}
+              categoryLabel="Cabinet"
+              responseKey="cabinets"
+              onRefresh={loadCabinets}
+              onPriceUpdateComplete={setPriceUpdateStatuses}
+              enableReviewQueue
+              onShowReviews={showReviews}
+            />
+          </div>
+        )}
         response={response}
         filterOptionProducts={filterOptionProducts}
         appliedFilters={appliedFilters}

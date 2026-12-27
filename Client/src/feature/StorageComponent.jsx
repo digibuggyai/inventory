@@ -187,19 +187,21 @@ export function StorageComponent({ canManage = false }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap justify-end gap-2">
-        {canManage && <StorageFormSheet onSubmit={addStorage} />}
-        {canManage && <GpuPriceUpdater
-          products={filterOptionProducts}
-          categoryLabel="Storage"
-          responseKey="storages"
-          onRefresh={loadStorages}
-          onPriceUpdateComplete={setPriceUpdateStatuses}
-          enableReviewQueue
-          onShowReviews={showReviews}
-        />}
-      </div>
       <StorageInventory
+        actions={canManage && (
+          <div className="flex flex-wrap gap-2">
+            <StorageFormSheet onSubmit={addStorage} />
+            <GpuPriceUpdater
+              products={filterOptionProducts}
+              categoryLabel="Storage"
+              responseKey="storages"
+              onRefresh={loadStorages}
+              onPriceUpdateComplete={setPriceUpdateStatuses}
+              enableReviewQueue
+              onShowReviews={showReviews}
+            />
+          </div>
+        )}
         response={response}
         filterOptionProducts={filterOptionProducts}
         appliedFilters={appliedFilters}

@@ -168,19 +168,21 @@ export function PsuComponent({ canManage = false }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap justify-end gap-2">
-        {canManage && <PsuFormSheet onSubmit={addPsu} />}
-        {canManage && <GpuPriceUpdater
-          products={filterOptionProducts}
-          categoryLabel="PSU"
-          responseKey="psus"
-          onRefresh={loadPsus}
-          onPriceUpdateComplete={setPriceUpdateStatuses}
-          enableReviewQueue
-          onShowReviews={showReviews}
-        />}
-      </div>
       <PsuInventory
+        actions={canManage && (
+          <div className="flex flex-wrap gap-2">
+            <PsuFormSheet onSubmit={addPsu} />
+            <GpuPriceUpdater
+              products={filterOptionProducts}
+              categoryLabel="PSU"
+              responseKey="psus"
+              onRefresh={loadPsus}
+              onPriceUpdateComplete={setPriceUpdateStatuses}
+              enableReviewQueue
+              onShowReviews={showReviews}
+            />
+          </div>
+        )}
         response={response}
         filterOptionProducts={filterOptionProducts}
         appliedFilters={appliedFilters}

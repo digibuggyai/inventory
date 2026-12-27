@@ -15,6 +15,7 @@ import { LoaderCircle, Search } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { InventoryFilterPanel } from "@/components/inventory/InventoryFilterPanel";
+import { getQuickFilterGroups, matchesQuickFilters, toggleQuickFilter } from "@/lib/quick-filters";
 import { GpuTable } from "../gpu-inventory/GpuTable";
 import {
   REVIEW_FILTER_OPTIONS,
@@ -22,6 +23,7 @@ import {
   WEBSITE_PAGE_FILTER_OPTIONS,
 } from "../../lib/inventory-filter-options";
 import { getMonitorFilterOptions } from "./monitorFilterOptions";
+import { MONITOR_QUICK_FILTERS } from "./monitorQuickFilters";
 import { createMonitorColumns } from "./monitorColumns";
 
 const emptyProducts = [];
@@ -80,8 +82,10 @@ export function MonitorInventory({
   needReviewCount = 0,
   onShowReviews,
   canManage = false,
+  actions,
 }) {
   const [searchTerm, setSearchTerm] = useState("");
+  const [quickFilters, setQuickFilters] = useState({});
   const [sorting, setSorting] = useState([]);
   const [columnVisibility, setColumnVisibility] = useState({});
   const products = response.monitors ?? emptyProducts;
@@ -123,7 +127,7 @@ export function MonitorInventory({
   }, [activeProducts]);
   const queryTokens = useMemo(() => tokenize(searchTerm), [searchTerm]);
   const query = queryTokens.join(" ");
-  const filteredProducts = useMemo(() => {
+  const searchedProducts = useMemo(() => {
     const matchingRecords = query
       ? searchIndex.fuse.search(query).map(({ item }) => item).filter((record) =>
           queryTokens.every((token) => !isExactSearchToken(token) || record.tokens.has(token)),
@@ -131,6 +135,19 @@ export function MonitorInventory({
       : searchIndex.records;
     return matchingRecords.map(({ monitor }) => monitor);
   }, [query, queryTokens, searchIndex]);
+  const filteredProducts = useMemo(
+    () => searchedProducts.filter((monitor) => matchesQuickFilters(monitor, MONITOR_QUICK_FILTERS, quickFilters)),
+    [searchedProducts, quickFilters],
+  );
+  const quickFilterGroups = useMemo(
+    () => getQuickFilterGroups(
+      MONITOR_QUICK_FILTERS,
+      filterOptionProducts.length ? filterOptionProducts : activeProducts,
+      searchedProducts,
+      quickFilters,
+    ),
+    [filterOptionProducts, activeProducts, searchedProducts, quickFilters],
+  );
   const columns = useMemo(() => createMonitorColumns({
     onUpdate,
     onUpdateSource,
@@ -156,48 +173,66 @@ export function MonitorInventory({
     if (currentPageIndex >= pageCount) table.setPageIndex(pageCount - 1);
   }, [filteredProducts.length, table]);
 
-  const hasActiveFilters = Object.values(appliedFilters).some(Boolean);
+  // Brand and Source are filtered by the API, so count from the full list
+  const totalCount = (filterOptionProducts.length ? filterOptionProducts : activeProducts).length;
+  const hasQuickFilters = Object.values(quickFilters).some((values) => values.length > 0);
+  const hasActiveFilters = Object.values(appliedFilters).some(Boolean) || hasQuickFilters;
+  const searchBox = (
+    <label className="relative block w-full sm:w-auto sm:min-w-56 sm:flex-1">
+      <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+      <input
+        type="search"
+        value={searchTerm}
+        onChange={(event) => {
+          setSearchTerm(event.target.value);
+          table.setPageIndex(0);
+        }}
+        placeholder="Search monitors..."
+        aria-label="Search monitors"
+        className="h-8 w-full rounded-full border border-input bg-background pl-9 pr-3 text-sm outline-none transition-shadow placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+      />
+    </label>
+  );
+
   return (
     <section className="space-y-4">
-      <div>
-        <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">Monitor inventory</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {hasActiveFilters || searchTerm.trim()
-            ? `${filteredProducts.length} of ${activeProducts.length} ${activeProducts.length === 1 ? "product" : "products"}`
-            : `${activeProducts.length} ${activeProducts.length === 1 ? "product" : "products"}`}
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">Monitor inventory</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {hasActiveFilters || searchTerm.trim()
+              ? `${filteredProducts.length} of ${totalCount} ${totalCount === 1 ? "product" : "products"}`
+              : `${totalCount} ${totalCount === 1 ? "product" : "products"}`}
+          </p>
+        </div>
+        {actions}
       </div>
 
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <InventoryFilterPanel
-          productLabel="monitor products"
-          groups={filterGroups}
-          filters={appliedFilters}
-          canManage={canManage}
-          costPriceVisible={columnVisibility.cost_price !== false}
-          onCostPriceVisibilityChange={(visible) => table.getColumn("cost_price")?.toggleVisibility(visible)}
-          reviewCount={needReviewCount}
-          onShowReviews={onShowReviews}
-          onApply={(nextFilters) => {
-            table.setPageIndex(0);
-            onApplyFilters?.(nextFilters);
-          }}
-        />
-        <label className="relative block w-full lg:max-w-xs">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-          <input
-            type="search"
-            value={searchTerm}
-            onChange={(event) => {
-              setSearchTerm(event.target.value);
-              table.setPageIndex(0);
-            }}
-            placeholder="Search monitors..."
-            aria-label="Search monitors"
-            className="h-8 w-full rounded-full border border-input bg-background pl-9 pr-3 text-sm outline-none transition-shadow placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
-          />
-        </label>
-      </div>
+      <InventoryFilterPanel
+        search={searchBox}
+        quickGroups={quickFilterGroups}
+        quickSelected={quickFilters}
+        onQuickToggle={(key, value) => {
+          setQuickFilters((current) => toggleQuickFilter(current, key, value));
+          table.setPageIndex(0);
+        }}
+        onQuickClear={(key) => {
+          setQuickFilters((current) => key ? { ...current, [key]: [] } : {});
+          table.setPageIndex(0);
+        }}
+        productLabel="monitor products"
+        groups={filterGroups}
+        filters={appliedFilters}
+        canManage={canManage}
+        costPriceVisible={columnVisibility.cost_price !== false}
+        onCostPriceVisibilityChange={(visible) => table.getColumn("cost_price")?.toggleVisibility(visible)}
+        reviewCount={needReviewCount}
+        onShowReviews={onShowReviews}
+        onApply={(nextFilters) => {
+          table.setPageIndex(0);
+          onApplyFilters?.(nextFilters);
+        }}
+      />
 
       {error ? (
         <div role="alert" className="flex flex-col items-start gap-3 rounded-xl border bg-card p-5">

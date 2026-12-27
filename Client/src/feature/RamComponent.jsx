@@ -183,19 +183,21 @@ export function RamComponent({ canManage = false }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap justify-end gap-2">
-        {canManage && <RamFormSheet onSubmit={addRam} />}
-        {canManage && <GpuPriceUpdater
-          products={filterOptionProducts}
-          categoryLabel="RAM"
-          responseKey="rams"
-          onRefresh={loadRams}
-          onPriceUpdateComplete={setPriceUpdateStatuses}
-          enableReviewQueue
-          onShowReviews={showReviews}
-        />}
-      </div>
       <RamInventory
+        actions={canManage && (
+          <div className="flex flex-wrap gap-2">
+            <RamFormSheet onSubmit={addRam} />
+            <GpuPriceUpdater
+              products={filterOptionProducts}
+              categoryLabel="RAM"
+              responseKey="rams"
+              onRefresh={loadRams}
+              onPriceUpdateComplete={setPriceUpdateStatuses}
+              enableReviewQueue
+              onShowReviews={showReviews}
+            />
+          </div>
+        )}
         response={response}
         filterOptionProducts={filterOptionProducts}
         appliedFilters={appliedFilters}

@@ -1,16 +1,7 @@
 const mongoose = require("mongoose");
 require("dotenv").config({ path: "../config.env" });
 const Margin = require("../src/models/marginModel");
-const categories = [
-  "gpu",
-  "ram",
-  "storage",
-  "psu",
-  "processor",
-  "motherboard",
-  "cooler",
-  "cabinet",
-];
+const categories = ["monitor"];
 
 const Db = process.env.DATABASE.replace(
   "<db_password>",

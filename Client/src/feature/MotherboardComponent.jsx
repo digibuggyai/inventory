@@ -168,19 +168,21 @@ export function MotherboardComponent({ canManage = false }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap justify-end gap-2">
-        {canManage && <MotherboardFormSheet onSubmit={addMotherboard} />}
-        {canManage && <GpuPriceUpdater
-          products={filterOptionProducts}
-          categoryLabel="Motherboard"
-          responseKey="motherboards"
-          onRefresh={loadMotherboards}
-          onPriceUpdateComplete={setPriceUpdateStatuses}
-          enableReviewQueue
-          onShowReviews={showReviews}
-        />}
-      </div>
       <MotherboardInventory
+        actions={canManage && (
+          <div className="flex flex-wrap gap-2">
+            <MotherboardFormSheet onSubmit={addMotherboard} />
+            <GpuPriceUpdater
+              products={filterOptionProducts}
+              categoryLabel="Motherboard"
+              responseKey="motherboards"
+              onRefresh={loadMotherboards}
+              onPriceUpdateComplete={setPriceUpdateStatuses}
+              enableReviewQueue
+              onShowReviews={showReviews}
+            />
+          </div>
+        )}
         response={response}
         filterOptionProducts={filterOptionProducts}
         appliedFilters={appliedFilters}
