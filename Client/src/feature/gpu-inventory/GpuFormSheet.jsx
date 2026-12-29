@@ -356,7 +356,7 @@ export function GpuFormSheet({ mode = "create", gpu, onSubmit }) {
                 )}
               </FormSection>
 
-              <FormSection title="Price links" hint="Optional · MD, Vishal, Amazon or Computech">
+              <FormSection title="Price links" hint="Optional · MD, Modx, Vishal, Amazon or Computech">
                 <UrlReferenceFields
                   links={links}
                   idPrefix={idPrefix}

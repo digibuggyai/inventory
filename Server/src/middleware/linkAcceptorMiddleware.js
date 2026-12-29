@@ -1,38 +1,9 @@
 const Component = require("../models/componentModel");
 const AppError = require("../../utils/AppError");
+const sites = require("../config/sites");
 const catchAsync = require("../../utils/catchAsync");
 
-// Stores we can scrape. `siteName` must match the scraper registry.
-const STORES = [
-  {
-    siteName: "mdcomputers",
-    pattern: /^https?:\/\/(www\.)?mdcomputers\.in(\/|$)/i,
-    toStoredLink: (link) => link,
-  },
-  {
-    siteName: "vishalperipherals",
-    pattern: /^https?:\/\/(www\.)?vishalperipherals\.com(\/|$)/i,
-    // Shopify product JSON lives at "<product url>.js"
-    toStoredLink: (link) => {
-      const cleanLink = link.split("?")[0];
-      return cleanLink.endsWith(".js") ? cleanLink : `${cleanLink}.js`;
-    },
-  },
-  {
-    siteName: "amazon",
-    pattern:
-      /^https?:\/\/(www\.)?amazon\.in\/(.*\/)?(dp|gp\/product)\/[A-Z0-9]{10}/i,
-    toStoredLink: (link) =>
-      link.match(/^.*?\/(dp|gp\/product)\/[A-Z0-9]{10}/i)[0],
-  },
-  {
-    siteName: "computech",
-    // only product pages, not category pages
-    pattern: /^https?:\/\/(www\.)?computechstore\.in\/product\/[^/?#]+/i,
-    toStoredLink: (link) => link.split(/[?#]/)[0],
-  },
-];
-
+// sites we can scrape. `siteName` must match the scraper registry.
 // Turns `req.body.urls` (a list of product links) into
 // [{ siteName, link }] for the model.
 // On PATCH the submitted list replaces the old one, but links that are kept
@@ -58,13 +29,13 @@ exports.linkAcceptor = catchAsync(async (req, res, next) => {
   const urls = new Map();
   for (const raw of req.body.urls) {
     const link = String(raw ?? "").trim();
-    const store = STORES.find((s) => s.pattern.test(link));
+    const store = sites.find((s) => s.pattern.test(link));
     // .test() is a JavaScript RegEx method.
     // It checks whether the supplied URL matches the regex pattern.
     if (!store) {
       return next(
         new AppError(
-          "Please Provide Either Mdcomputer , Vishalperipherals , Amazon or Computechstore link",
+          "Please Provide Either Mdcomputer , Vishalperipherals , Amazon , Modx or Computechstore link",
           400,
         ),
       );

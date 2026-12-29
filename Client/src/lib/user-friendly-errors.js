@@ -116,7 +116,7 @@ const errorRules = [
       code === USER_ERROR_CODES.unsupportedPriceSource ||
       /please provide either .* link/i.test(message),
     message:
-      "Price links must be MD, Vishal, Amazon or Computech product links. Fix or clear the highlighted link.",
+      "Price links must be MD, Modx, Vishal, Amazon or Computech product links. Fix or clear the highlighted link.",
   },
   {
     matches: ({ code }) => code === USER_ERROR_CODES.duplicatePriceSource,
@@ -206,7 +206,7 @@ const errorRules = [
   },
   {
     matches: ({ message }) => /no scraper available for site/i.test(message),
-    message: "That store isn't supported for price updates. Use an MD, Vishal, Amazon or Computech link.",
+    message: "That store isn't supported for price updates. Use an MD, Modx, Vishal, Amazon or Computech link.",
   },
 
   // Database
@@ -397,7 +397,7 @@ function mapServerFieldErrors(details) {
   }
 
   if (/please provide either .* link|urls must be a list/i.test(message)) {
-    fieldErrors.links = "Only MD, Vishal, Amazon or Computech product links are supported.";
+    fieldErrors.links = "Only MD, Modx, Vishal, Amazon or Computech product links are supported.";
   }
 
   // Mongoose ValidationError with per-path details (development mode)

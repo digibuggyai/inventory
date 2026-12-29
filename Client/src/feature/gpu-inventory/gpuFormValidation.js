@@ -134,7 +134,7 @@ export function validateGpuForm(values, links, options) {
     const source = detectPriceSource(link);
     if (!source) {
       errors[`link_${index}`] =
-        "Not an MD, Vishal, Amazon or Computech product link. Fix it or clear it.";
+        "Not an MD, Modx, Vishal, Amazon or Computech product link. Fix it or clear it.";
     } else if (seen.has(source.siteName)) {
       errors[`link_${index}`] =
         `Link ${seen.get(source.siteName) + 1} is already the ${source.label} link. ` +

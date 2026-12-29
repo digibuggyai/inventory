@@ -1,5 +1,5 @@
 // Stores the server can scrape prices from (at most one link per store).
-// Keep in sync with Server/src/middleware/linkAcceptorMiddleware.js
+// Keep in sync with Server/src/config/sites.js
 // `color` is each store's logo colour (sampled from their sites).
 export const PRICE_SOURCES = [
   {
@@ -7,6 +7,14 @@ export const PRICE_SOURCES = [
     label: "MD",
     color: "#E30613", // MD Computers red
     pattern: /^https?:\/\/(www\.)?mdcomputers\.in(\/|$)/i,
+  },
+  {
+    siteName: "modxcomputers",
+    label: "Modx",
+    color: "#141414", // Modx site black
+    initialColor: "#FF4B47", // red "M", like their logo
+    // product pages only, not category pages
+    pattern: /^https?:\/\/(www\.)?modxcomputers\.com\/product\/[^/?#]+/i,
   },
   {
     siteName: "vishalperipherals",
@@ -32,7 +40,7 @@ export const PRICE_SOURCES = [
   },
 ];
 
-// "MD, Vishal, Amazon or Computech", for messages
+// "MD, Modx, Vishal, Amazon or Computech", for messages
 export const PRICE_SOURCE_NAMES = PRICE_SOURCES.map((source) => source.label)
   .join(", ")
   .replace(/, ([^,]*)$/, " or $1");

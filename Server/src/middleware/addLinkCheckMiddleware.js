@@ -1,37 +1,9 @@
 const Component = require("../models/componentModel");
 const Discrepancy = require("../models/discrepancyModel");
+const sites = require("../config/sites");
 const AppError = require("../../utils/AppError");
 const catchAsync = require("../../utils/catchAsync");
 
-const STORES = [
-  {
-    siteName: "mdcomputers",
-    pattern: /^https?:\/\/(www\.)?mdcomputers\.in(\/|$)/i,
-    toStoredLink: (link) => link,
-  },
-  {
-    siteName: "vishalperipherals",
-    pattern: /^https?:\/\/(www\.)?vishalperipherals\.com(\/|$)/i,
-    // Shopify product JSON lives at "<product url>.js"
-    toStoredLink: (link) => {
-      const cleanLink = link.split("?")[0];
-      return cleanLink.endsWith(".js") ? cleanLink : `${cleanLink}.js`;
-    },
-  },
-  {
-    siteName: "amazon",
-    pattern:
-      /^https?:\/\/(www\.)?amazon\.in\/(.*\/)?(dp|gp\/product)\/[A-Z0-9]{10}/i,
-    toStoredLink: (link) =>
-      link.match(/^.*?\/(dp|gp\/product)\/[A-Z0-9]{10}/i)[0],
-  },
-  {
-    siteName: "computech",
-    // only product pages, not category pages
-    pattern: /^https?:\/\/(www\.)?computechstore\.in\/product\/[^/?#]+/i,
-    toStoredLink: (link) => link.split(/[?#]/)[0],
-  },
-];
 // "Add price link" items: must be an MD or Vishal link for a store the product doesn't have yet
 exports.addLinkCheck = catchAsync(async (req, res, next) => {
   const addItems = (req.body.discrepancies ?? []).filter(
@@ -60,16 +32,16 @@ exports.addLinkCheck = catchAsync(async (req, res, next) => {
   if (!comp) {
     return next(new AppError("Invalid component Id", 404));
   }
-  const seen = new Set(); // stores already used in this report
+  const seen = new Set(); // sites already used in this report
 
   for (const item of addItems) {
-    const store = STORES.find((s) =>
+    const store = sites.find((s) =>
       s.pattern.test(String(item.correct ?? "").trim()),
     );
     if (!store) {
       return next(
         new AppError(
-          "Please Provide Either Mdcomputer , Vishalperipherals , Amazon or Computech link",
+          "Please Provide Either Mdcomputer , Vishalperipherals , Amazon , Modx or Computech link",
           400,
         ),
       );

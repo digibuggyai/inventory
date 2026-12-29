@@ -61,9 +61,10 @@ exports.updatePrice = catchAsync(async (req, res, next) => {
     url.scraped = scraped; // this will add the scraped in the comp.urls
     sitePriceMap.set(siteName, scraped);
   }
-  // Priority: MD Computers > Vishal Peripherals > Amazon > Computech
+  // Priority: MD Computers > modxcomputers > Vishal Peripherals > Amazon > Computech
   const selectedPrice = [
     "mdcomputers",
+    "modxcomputers",
     "vishalperipherals",
     "amazon",
     "computech",

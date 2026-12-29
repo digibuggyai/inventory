@@ -276,7 +276,7 @@ export function MonitorFormSheet({ mode = "create", monitor, onSubmit }) {
               <section>
                 <div className="mb-3 flex items-baseline justify-between gap-3">
                   <h3 className="text-sm font-semibold">Price links</h3>
-                  <p className="text-xs text-muted-foreground">Optional · MD, Vishal, Amazon or Computech</p>
+                  <p className="text-xs text-muted-foreground">Optional · MD, Modx, Vishal, Amazon or Computech</p>
                 </div>
                 <UrlReferenceFields links={links} idPrefix={idPrefix} disabled={isSubmitting} onChange={updateLink} errors={links.map((_, index) => fieldErrors[`link_${index}`])} sectionError={fieldErrors.links} />
               </section>

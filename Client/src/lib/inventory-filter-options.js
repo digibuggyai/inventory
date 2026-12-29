@@ -17,6 +17,7 @@ export const REVIEW_FILTER_OPTIONS = [
 
 export const STORE_FILTER_OPTIONS = [
   { value: "mdcomputers", label: "MD Computers" },
+  { value: "modxcomputers", label: "Modx Computers" },
   { value: "vishalperipherals", label: "Vishal Peripherals" },
 ];
 

@@ -20,14 +20,26 @@ export function StoreBadge({ source, href, className = "" }) {
         style={style}
         className={`${classes} transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50`}
       >
-        {source.badge ?? source.label}
+        <BadgeText source={source} />
       </a>
     );
   }
 
   return (
     <span style={style} className={classes}>
-      {source.badge ?? source.label}
+      <BadgeText source={source} />
+    </span>
+  );
+}
+
+// `initialColor` (optional): colours the first letter, like the red "M" in Modx's logo.
+function BadgeText({ source }) {
+  const text = source.badge ?? source.label;
+  if (!source.initialColor) return text;
+  return (
+    <span>
+      <span style={{ color: source.initialColor }}>{text[0]}</span>
+      {text.slice(1)}
     </span>
   );
 }
