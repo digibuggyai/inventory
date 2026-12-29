@@ -54,8 +54,9 @@ exports.updatePrice = catchAsync(async (req, res, next) => {
     try {
       scraped = await new PriceScraper(siteName, link).scrape();
     } catch (err) {
+      //catch block ensure if one of the link fails it won't stop
       console.error(`${siteName} skipped for ${comp.name}:`, err.message);
-      continue; // keep MD / Amazon / Computech prices
+      continue;
     }
     url.scraped = scraped; // this will add the scraped in the comp.urls
     sitePriceMap.set(siteName, scraped);
@@ -82,7 +83,11 @@ exports.updatePrice = catchAsync(async (req, res, next) => {
   // check if sale price is not lower than cost price for avs and digi product
   if (["avs", "digibuggy"].includes(comp.source)) {
     comp.needReview = !selectedPrice;
-    if (Object.keys(newCost).length === 0 && comp.cost_price) {
+    if (
+      Object.keys(newCost).length === 0 && // this will only run on if all scrapper say out of stock or fail
+      comp.cost_price && // this if block ensure that if the sale price is above the cost price
+      comp.sale_price < comp.cost_price // it will not change it
+    ) {
       //Add 5% in cost price
       newCost.sale_price = addMargin(comp.cost_price, 5);
       newCost.mrp_price = addMargin(newCost.sale_price, 10);
