@@ -23,12 +23,12 @@ const processorSchema = new mongoose.Schema({
   },
   core_count: {
     type: String,
-    //required: [true, "core_count can't be empty"],
+    required: [true, "core_count can't be empty"],
     lowercase: true,
   },
   thread_count: {
     type: String,
-    //required: [true, "thread_count can't be empty"],
+    required: [true, "thread_count can't be empty"],
     lowercase: true,
   },
   single_core_score: {

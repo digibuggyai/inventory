@@ -25,9 +25,14 @@ class VishalScraper extends SiteScraper {
     } catch {
       return {}; // not JSON (blocked / wrong page) -> base class reports it
     }
+    const sale_price = VishalScraper.#fromPaise(product.price);
+    let mrp_price = VishalScraper.#fromPaise(product.compare_at_price);
+    if (sale_price === mrp_price) {
+      mrp_price = Math.floor(mrp_price * 1.1);
+    }
     return {
-      sale_price: VishalScraper.#fromPaise(product.price),
-      mrp_price: VishalScraper.#fromPaise(product.compare_at_price),
+      sale_price,
+      mrp_price,
       inStock: product.available === true,
     };
   }
